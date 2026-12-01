@@ -24,3 +24,6 @@ npm-debug.log*
 # personal test rosters with real addresses: never commit
 local/
 .claude/
+
+.vercel
+.env*

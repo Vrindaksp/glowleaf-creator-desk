@@ -415,6 +415,21 @@ export interface TickReport {
   skippedPolling?: string;
 }
 
+/**
+ * Which invitation (if any) does an incoming email reply to? Strict on purpose: it must be from that creator AND either in
+ * the same Gmail thread as our email, or its In-Reply-To/References must point at an email we sent. A look-alike [INV-001]
+ * subject from some other system is not a reply.
+ */
+export function pickReplyTarget<T extends { id: string; creator_email: string; thread_id: string | null }>(
+  awaiting: T[],
+  m: { from: string; threadId: string; inReplyTo: string | null; references: string | null },
+  invByRfc: Map<string, string>,
+): T | undefined {
+  const refs = [m.inReplyTo, ...(m.references ?? "").split(/\s+/)].filter((x): x is string => Boolean(x));
+  const candidates = awaiting.filter((i) => i.creator_email.toLowerCase() === m.from.toLowerCase());
+  return candidates.find((i) => i.thread_id && i.thread_id === m.threadId) ?? candidates.find((i) => refs.some((r) => invByRfc.get(r) === i.id));
+}
+
 async function pollInbox(run: RunRow, report: TickReport): Promise<void> {
   if (run.mode !== "live") return;
   const conn = await getConnectionPublic();
@@ -440,13 +455,17 @@ async function pollInbox(run: RunRow, report: TickReport): Promise<void> {
   const msgs = (await mapLimit(fresh, 4, (m) => gmailGetMessage(accessToken, m.id).catch(() => null))).filter((m): m is NonNullable<typeof m> => m !== null);
   msgs.sort((a, b) => a.internalDate - b.internalDate);
 
+  // Only treat a message as a reply to US when it is in one of our threads, or its In-Reply-To/References points at an
+  // email we sent. A matching [INV-xxx] tag in the subject is NOT enough: other systems use the same IDs.
+  const ours = await query<{ invitation_id: string; rfc_message_id: string }>(
+    "select invitation_id, rfc_message_id from messages where run_id = $1 and direction = 'outbound' and rfc_message_id is not null",
+    [run.id],
+  );
+  const invByRfc = new Map(ours.map((o) => [o.rfc_message_id, o.invitation_id] as const));
+
   for (const m of msgs) {
     if (m.from === me.toLowerCase()) continue;
-    const tag = /\[([A-Za-z0-9._-]+)\]/.exec(m.subject)?.[1]?.toLowerCase();
-    const candidates = awaiting.filter((i) => i.creator_email.toLowerCase() === m.from);
-    const target =
-      candidates.find((i) => i.thread_id && i.thread_id === m.threadId) ??
-      candidates.filter((i) => tag && i.invite_id.toLowerCase() === tag).sort((a, b) => String(b.last_outbound_at).localeCompare(String(a.last_outbound_at)))[0];
+    const target = pickReplyTarget(awaiting, m, invByRfc);
     if (!target) continue;
     const body = stripQuotedReply(m.text) || m.text.trim();
     if (!body) continue;

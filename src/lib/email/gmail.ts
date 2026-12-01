@@ -72,6 +72,8 @@ export interface InboundMessage {
   subject: string;
   text: string;
   rfcMessageId: string | null;
+  inReplyTo: string | null;
+  references: string | null;
   internalDate: number;
   autoSubmitted: boolean;
 }
@@ -109,6 +111,8 @@ export async function gmailGetMessage(accessToken: string, id: string): Promise<
     subject: headers.get("subject") ?? "",
     text,
     rfcMessageId: headers.get("message-id") ?? null,
+    inReplyTo: headers.get("in-reply-to") ?? null,
+    references: headers.get("references") ?? null,
     internalDate: Number(m.internalDate ?? 0),
     autoSubmitted: (auto !== "" && auto !== "no") || headers.has("x-autoreply") || /auto_reply|bulk|junk/.test(precedence),
   };
