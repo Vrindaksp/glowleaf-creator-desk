@@ -1,6 +1,10 @@
 "use client";
 
 import type { ReactNode } from "react";
+import { Botanical } from "./Botanicals";
+import type { BotanicalKind, Tone } from "./Botanicals";
+import { Swoosh } from "./Textures";
+import type { SwatchTone } from "./Textures";
 import { STATUS_LABEL } from "@/lib/types";
 import type { InviteStatus } from "@/lib/types";
 
@@ -35,20 +39,24 @@ export function Button({ variant = "secondary", size = "md", className = "", ...
   return <button {...rest} className={`${base} ${sizes} ${variants} ${className}`} />;
 }
 
-export function Card({ children, className = "", ...rest }: { children: ReactNode; className?: string } & React.HTMLAttributes<HTMLElement>) {
+export function Card({ children, className = "", botanical, ...rest }: { children: ReactNode; className?: string; botanical?: { kind: BotanicalKind; tone: Tone; side?: "right" | "left" } } & React.HTMLAttributes<HTMLElement>) {
   return (
-    <section {...rest} className={`surface ${className}`}>
+    <section {...rest} className={`surface ${botanical ? "overflow-hidden" : ""} ${className}`}>
+      {botanical && (
+        <Botanical kind={botanical.kind} tone={botanical.tone} outline className={`pointer-events-none absolute -top-5 h-[190px] opacity-[0.17] -z-10 ${botanical.side === "left" ? "-left-6 -rotate-[24deg]" : "-right-6 rotate-[24deg]"}`} />
+      )}
       {children}
     </section>
   );
 }
 
-export function CardHeader({ eyebrow, title, right }: { eyebrow?: string; title: string; right?: ReactNode }) {
+export function CardHeader({ eyebrow, title, right, swatch = "lavender" }: { eyebrow?: string; title: string; right?: ReactNode; swatch?: SwatchTone }) {
   return (
     <div className="flex items-start justify-between gap-4 px-6 pt-6">
       <div>
         {eyebrow && <p className="mb-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-sage-600">{eyebrow}</p>}
         <h2 className="font-display text-[22px] leading-tight text-ink">{title}</h2>
+        <Swoosh tone={swatch} className="mt-1 h-[9px] w-[86px]" />
       </div>
       {right}
     </div>

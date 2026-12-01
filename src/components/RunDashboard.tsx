@@ -5,6 +5,7 @@ import { api, copyText, downloadText, timeAgo } from "@/lib/client";
 import { formatINR } from "@/lib/format";
 import { ALL_STATUSES, STATUS_LABEL, isFinalStatus } from "@/lib/types";
 import type { InvitationDTO, InviteStatus, MessageDTO, RunDetailDTO } from "@/lib/types";
+import { LabelTag } from "./Textures";
 import { Button, Card, CardHeader, Chip, Icon, Spinner, StatusBadge } from "./ui";
 
 type Notify = (m: string, tone?: "ok" | "warn" | "bad") => void;
@@ -42,7 +43,7 @@ export function RunDashboard({ run, onUpdate, notify }: { run: RunDetailDTO | nu
 
   return (
     <div className="flex flex-col gap-6" id="run">
-      <Card data-tour="invitations" className="overflow-hidden">
+      <Card data-tour="invitations" className="overflow-hidden" botanical={{ kind: "lavender", tone: "lavender" }}>
         <CardHeader
           eyebrow="Step 3 · Live status"
           title={run ? `Campaign run${run.sourceName ? ` · ${run.sourceName}` : ""}` : "Invitations"}
@@ -102,6 +103,15 @@ export function RunDashboard({ run, onUpdate, notify }: { run: RunDetailDTO | nu
 
 // ---------------------------------------------------------------------------------------------------------------
 
+const STRIP: Record<string, string> = {
+  CONFIRMED: "linear-gradient(180deg,#b4d3b8,#5b9470)",
+  DECLINED: "linear-gradient(180deg,#f7c6da,#c9588d)",
+  NO_RESPONSE: "linear-gradient(180deg,#e6dccb,#b9a98d)",
+  ESCALATED: "linear-gradient(180deg,#f9d9b4,#d98a3d)",
+  AWAITING_REPLY: "linear-gradient(180deg,#cdbcf6,#7b58d8)",
+  PENDING: "linear-gradient(180deg,#e5e2da,#b9b4a8)",
+};
+
 const AVATARS = [
   "linear-gradient(135deg,#e4d8ff,#b9a3f2)",
   "linear-gradient(135deg,#d3f3ea,#8fdcca)",
@@ -125,13 +135,14 @@ function InvitationCard({ inv, open, flash, onToggle, messages, events }: { inv:
     : inv.status === "PENDING" ? (inv.lastError ? `Send failed: retrying (${inv.lastError.slice(0, 60)})` : "Waiting to send")
     : inv.counterSent ? "Countered at max; awaiting answer" : inv.clarificationSent ? "Clarification asked" : inv.reminderSent ? "Reminder sent" : "Offer sent";
   return (
-    <li className={`overflow-hidden rounded-3xl border border-white/70 bg-white/55 transition hover:bg-white/75 ${flash ? "flash" : ""}`} data-testid="invitation-row" data-invite={inv.inviteId} data-status={inv.status}>
-      <button type="button" onClick={onToggle} aria-expanded={open} className="flex w-full items-center gap-4 p-4 text-left sm:p-5">
+    <li className={`relative overflow-hidden rounded-3xl border border-white/70 bg-white/55 transition hover:bg-white/75 ${flash ? "flash" : ""}`} data-testid="invitation-row" data-invite={inv.inviteId} data-status={inv.status}>
+      <span aria-hidden="true" className="absolute bottom-3 left-0 top-3 w-[5px] rounded-r-full" style={{ background: STRIP[inv.status] }} />
+      <button type="button" onClick={onToggle} aria-expanded={open} className="flex w-full items-center gap-4 p-4 pl-5 text-left sm:p-5 sm:pl-6">
         <Avatar name={inv.creatorName} />
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-x-2">
             <span className="font-semibold text-ink">{inv.creatorName}</span>
-            <span className="font-mono text-[11.5px] text-mute">{inv.inviteId}</span>
+            <LabelTag>№ {inv.inviteId}</LabelTag>
           </div>
           <p className="truncate text-[12.5px] text-mute">{inv.deliverables} · due {inv.postDeadline}</p>
           <p className="mt-1 text-[12.5px] leading-snug text-ink-2">{sub}</p>
@@ -141,7 +152,7 @@ function InvitationCard({ inv, open, flash, onToggle, messages, events }: { inv:
           {inv.finalFee !== null ? (
             <span className="font-display text-[20px] leading-none text-ink">{formatINR(inv.finalFee)}</span>
           ) : (
-            <span className="text-[12px] text-mute">offer {formatINR(inv.currentOffer)} · max {formatINR(inv.maxFee)}</span>
+            <span className="flex flex-wrap justify-end gap-1"><LabelTag tone="lavender">offer {formatINR(inv.currentOffer)}</LabelTag><LabelTag>max {formatINR(inv.maxFee)}</LabelTag></span>
           )}
         </div>
         <span className={`text-mute transition ${open ? "rotate-90" : ""}`}><Icon name="chevron" size={14} /></span>
@@ -210,7 +221,7 @@ function DeliveryChip({ m }: { m: MessageDTO }) {
 function EscalationQueue({ run }: { run: RunDetailDTO | null }) {
   const items = run?.invitations.filter((i) => i.status === "ESCALATED") ?? [];
   return (
-    <Card data-tour="escalations" className="flex flex-col">
+    <Card data-tour="escalations" className="flex flex-col" botanical={{ kind: "olive", tone: "peach" }}>
       <CardHeader eyebrow="Needs a human" title="Escalation queue" right={<Chip tone={items.length ? "warn" : "neutral"}>{items.length} waiting</Chip>} />
       <div className="flex flex-1 flex-col gap-3 px-6 pb-6 pt-3">
         <p className="text-[13.5px] leading-relaxed text-ink-2">If a creator asks for <strong className="text-ink">exclusivity</strong> or <strong className="text-ink">ad-usage rights</strong> the brief doesn&apos;t cover, the system neither agrees nor refuses. It emails you <code className="rounded bg-linen px-1.5 font-mono text-[12px]">ESCALATION [INV-xxx]</code> and lists it here.</p>
@@ -296,7 +307,7 @@ function ReplyHarness({ run, onUpdate, notify }: { run: RunDetailDTO | null; onU
 
   const disabled = !run;
   return (
-    <Card data-tour="harness" className="flex flex-col">
+    <Card data-tour="harness" className="flex flex-col" botanical={{ kind: "fern", tone: "sage" }}>
       <CardHeader eyebrow="Step 4 · Replies" title="Reply harness" right={run?.mode === "live" ? <Chip tone="warn">live: sends real emails</Chip> : <Chip tone="info">test tool</Chip>} />
       <div className="flex flex-1 flex-col gap-3 px-6 pb-6 pt-3">
         <p className="text-[13.5px] leading-relaxed text-ink-2">
@@ -336,7 +347,7 @@ function SummaryCard({ run, notify }: { run: RunDetailDTO | null; notify: Notify
   const ready = Boolean(run?.summary.ready);
   const open = run ? run.total - (run.counts.CONFIRMED + run.counts.DECLINED + run.counts.NO_RESPONSE + run.counts.ESCALATED) : 0;
   return (
-    <Card data-tour="summary" className="flex h-full flex-col">
+    <Card data-tour="summary" className="flex h-full flex-col" botanical={{ kind: "lavender", tone: "rose", side: "left" }}>
       <CardHeader eyebrow="Step 5 · The answer" title="Creator outreach summary" right={ready && run?.status === "COMPLETED" ? <Chip tone="good"><Icon name="check" size={12} /> Emailed once</Chip> : <Chip>{run ? `${open} open` : "Waiting"}</Chip>} />
       <div className="flex flex-1 flex-col gap-3 px-6 pb-6 pt-3">
         <p className="text-[13.5px] leading-relaxed text-ink-2">When every creator is confirmed or clearly accounted for, the manager gets <strong className="text-ink">one</strong> email with this exact text.</p>
@@ -373,7 +384,7 @@ function Mailbox({ run }: { run: RunDetailDTO | null }) {
     return all;
   }, [run, tab]);
   return (
-    <Card className="flex h-full flex-col">
+    <Card className="flex h-full flex-col" botanical={{ kind: "eucalyptus", tone: "sage" }}>
       <CardHeader eyebrow="Audit trail" title="Every email" right={
         <div className="seg inline-flex rounded-full p-0.5 text-[12.5px]">
           {(["all", "creators", "manager"] as const).map((t) => <button key={t} type="button" onClick={() => setTab(t)} className={`rounded-full px-3 py-1 font-medium capitalize ${tab === t ? "seg-on" : "text-ink-2 hover:bg-sage-50"}`}>{t === "manager" ? "Manager" : t}</button>)}

@@ -5,6 +5,7 @@
 
 import { OPEN_ASSISTANT_EVENT } from "./Assistant";
 import { Botanical, Droplet, LeafDivider } from "./Botanicals";
+import { Swoosh } from "./Textures";
 import type { BotanicalKind, Tone } from "./Botanicals";
 import { Icon } from "./ui";
 
@@ -18,11 +19,19 @@ export function Hero({ onSample, onTour, progress }: HeroProps) {
   return (
     <section className="relative pb-6 pt-4 sm:pt-6">
       <div className="grain relative overflow-hidden rounded-[40px] bg-gradient-to-br from-[#cbb9f5] via-[#d8caf9] to-[#ece2fc] px-6 py-12 shadow-[0_40px_90px_-50px_rgba(90,63,181,.7)] sm:px-12 sm:py-16 lg:py-20">
+        {/* product swatches swiped across the base of the panel */}
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[170px] overflow-hidden" aria-hidden="true">
+          <Swoosh tone="cream" rotate={-3} style={{ position: "absolute", left: "-6%", bottom: 44, width: "64%", height: 104 }} />
+          <Swoosh tone="rose" flip rotate={2} style={{ position: "absolute", left: "24%", bottom: -10, width: "56%", height: 96 }} />
+          <Swoosh tone="peach" rotate={-1} style={{ position: "absolute", left: "-4%", bottom: -18, width: "40%", height: 84 }} />
+          <Swoosh tone="sage" rotate={-4} style={{ position: "absolute", right: "-8%", bottom: 34, width: "50%", height: 100 }} />
+        </div>
         {/* botanicals frame the right side on desktop */}
         <div className="pointer-events-none absolute inset-y-0 right-0 hidden w-[52%] lg:block" aria-hidden="true">
           <Botanical kind="eucalyptus" tone="sage" className="absolute -bottom-6 right-[30%] h-[88%] rotate-[-8deg]" />
           <Botanical kind="lavender" tone="lavender" className="absolute -bottom-4 right-[8%] h-[96%] rotate-[7deg]" />
           <Botanical kind="fern" tone="sage" outline className="absolute -bottom-4 right-[-3%] h-[70%] rotate-[18deg] opacity-80" />
+          <Botanical kind="olive" tone="peach" outline className="absolute -bottom-6 right-[46%] h-[62%] rotate-[-22deg] opacity-70" />
           <Droplet size={30} tone="lavender" className="float absolute left-[12%] top-[16%]" />
           <Droplet size={20} tone="rose" className="float absolute left-[44%] top-[7%]" />
           <Droplet size={24} tone="sage" className="float absolute right-[40%] top-[56%]" />

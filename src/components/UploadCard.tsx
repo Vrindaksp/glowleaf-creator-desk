@@ -99,7 +99,7 @@ export function UploadCard({ status, onRunCreated, notify }: { status: StatusDTO
   const groupedErrors = (["File", "Creators", "Invitations"] as const).map((s) => ({ sheet: s, items: (fail?.errors ?? []).filter((e) => e.sheet === s) })).filter((g) => g.items.length);
 
   return (
-    <Card data-tour="upload" className="lift flex flex-col" id="upload">
+    <Card data-tour="upload" className="lift flex flex-col" id="upload" botanical={{ kind: "eucalyptus", tone: "sage" }}>
       <CardHeader
         eyebrow="Step 2"
         title="Upload the roster"

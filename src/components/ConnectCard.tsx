@@ -34,7 +34,7 @@ export function ConnectCard({ status, notify, refresh }: { status: StatusDTO | n
   }
 
   return (
-    <Card data-tour="connect" className="lift flex flex-col" id="connect">
+    <Card data-tour="connect" className="lift flex flex-col" id="connect" botanical={{ kind: "lavender", tone: "lavender" }}>
       <CardHeader eyebrow="Step 1" title="Connect Gmail" right={g?.connected ? <Chip tone="good"><Icon name="check" size={12} /> Connected</Chip> : <Chip>Not connected</Chip>} />
       <div className="flex flex-1 flex-col gap-4 px-6 pb-6 pt-3">
         <p className="text-[14.5px] leading-relaxed text-ink-2">
