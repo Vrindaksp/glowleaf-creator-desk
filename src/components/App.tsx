@@ -6,7 +6,7 @@ import type { RunDTO, RunDetailDTO, StatusDTO } from "@/lib/types";
 import { Assistant } from "./Assistant";
 import { ConnectCard } from "./ConnectCard";
 import { FlowPanel } from "./FlowPanel";
-import { AskBand, Hero, HowItWorks } from "./Hero";
+import { AskBand, Hero, HowItWorks, SectionRibbon } from "./Hero";
 import { RunDashboard } from "./RunDashboard";
 import { Tour } from "./Tour";
 import type { TourStep } from "./Tour";
@@ -224,6 +224,8 @@ export function App() {
         )}
 
         <div className="mt-6"><RunDashboard run={run} onUpdate={setRun} notify={notify} /></div>
+
+        <SectionRibbon />
 
         <HowItWorks />
 
