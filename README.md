@@ -128,6 +128,13 @@ git push -u origin main            # repo must be PUBLIC for the submission
 
 ---
 
+### Automatic reply processing (no human needed)
+
+Replies are processed three ways, none of which needs someone to click anything:
+1. **Request-driven:** any visit to the app or its API quietly polls Gmail, sends due reminders and closes silent invitations after the response (throttled to once per 20 s).
+2. **GitHub Actions heartbeat (every 5 min):** copy `ops/process-replies.yml` to `.github/workflows/process-replies.yml` (GitHub only lets a token with the `workflow` scope, or the web editor, create that folder). It calls `POST /api/cron/tick`.
+3. **Vercel Cron:** a daily safety net (Hobby plan limit).
+
 ## API (no login, JSON)
 
 `GET /api/health` lists these. CORS is open.
