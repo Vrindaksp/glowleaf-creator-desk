@@ -1,0 +1,41 @@
+{
+  "name": "glowleaf-creator-outreach",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Glowleaf Skincare creator collaboration & negotiation workflow (Next.js, Neon Postgres, Gmail OAuth, Gemini).",
+  "engines": {
+    "node": ">=20.9.0"
+  },
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "db:migrate": "tsx scripts/migrate.ts",
+    "fixtures": "tsx scripts/make-fixtures.ts",
+    "e2e": "node scripts/e2e.mjs",
+    "gemini:smoke": "node --env-file=.env.local node_modules/tsx/dist/cli.mjs scripts/gemini-smoke.ts"
+  },
+  "dependencies": {
+    "@neondatabase/serverless": "^1.2.2",
+    "lucide-react": "^1.85.0",
+    "next": "^16.4.6",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "read-excel-file": "^9.3.20",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.6.1",
+    "@tailwindcss/postcss": "^4.3.5",
+    "@types/node": "^22.0.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "tailwindcss": "^4.3.5",
+    "tsx": "^4.23.15",
+    "typescript": "~5.9.3",
+    "vitest": "^3.2.7",
+    "write-excel-file": "^4.1.1"
+  }
+}

@@ -1,0 +1,181 @@
+@import "tailwindcss";
+
+/* Glowleaf design system: Apple-style restraint, skincare-industry warmth.
+   Cream & linen surfaces, botanical sage, blush + clay accents, a refined serif for headlines,
+   hairline borders and soft layered depth. Light theme only, by design. */
+
+@theme {
+  --font-sans: ui-sans-serif, -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Inter, Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-display: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Palatino, Georgia, "Times New Roman", serif;
+  --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+
+  --color-cream: #fbf8f3;
+  --color-linen: #f3ede4;
+  --color-paper: #ffffff;
+  --color-ink: #1e2a23;
+  --color-ink-2: #3b4a40;
+  --color-mute: #6f7a72;
+  --color-line: rgba(30, 42, 35, 0.1);
+  --color-line-strong: rgba(30, 42, 35, 0.18);
+
+  --color-sage-50: #eef3ee;
+  --color-sage-100: #dfe9df;
+  --color-sage-300: #a9c0ad;
+  --color-sage-500: #6f8f76;
+  --color-sage-600: #55765d;
+  --color-sage-700: #3d5b47;
+  --color-sage-900: #243a2d;
+
+  --color-blush-50: #fbf1ee;
+  --color-blush-100: #f6e3dc;
+  --color-blush-300: #e9bfb1;
+  --color-clay: #b8735c;
+  --color-rose: #a14b5b;
+  --color-amber: #b2662a;
+  --color-dusk: #4f6f8f;
+
+  --radius-card: 22px;
+  --shadow-card: 0 1px 0 rgba(255, 255, 255, 0.8) inset, 0 1px 2px rgba(30, 42, 35, 0.05), 0 10px 30px -12px rgba(61, 91, 71, 0.18);
+  --shadow-lift: 0 1px 0 rgba(255, 255, 255, 0.9) inset, 0 2px 4px rgba(30, 42, 35, 0.06), 0 24px 48px -18px rgba(61, 91, 71, 0.35);
+}
+
+:root {
+  color-scheme: light;
+}
+
+html {
+  background: var(--color-cream);
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background:
+    radial-gradient(900px 480px at 12% -8%, rgba(233, 191, 177, 0.35), transparent 60%),
+    radial-gradient(760px 460px at 96% 4%, rgba(169, 192, 173, 0.38), transparent 62%),
+    var(--color-cream);
+  background-attachment: fixed;
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: var(--color-sage-100);
+}
+
+h1,
+h2,
+h3 {
+  letter-spacing: -0.02em;
+}
+
+.font-display {
+  font-family: var(--font-display);
+  font-weight: 500;
+  letter-spacing: -0.025em;
+}
+
+/* Layered, softly raised surface (the "3D" depth cue). */
+.surface {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.96), rgba(255, 255, 255, 0.86));
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+  backdrop-filter: saturate(1.3) blur(14px);
+}
+
+.lift {
+  transition: transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1), box-shadow 0.35s ease;
+}
+.lift:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-lift);
+}
+
+.hairline {
+  border-color: var(--color-line);
+}
+
+.focus-ring:focus-visible,
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--color-sage-600);
+  outline-offset: 2px;
+  border-radius: 10px;
+}
+
+/* Status badges */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: 999px;
+  padding: 3px 10px 3px 8px;
+  font-size: 11px;
+  font-weight: 650;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+  border: 1px solid transparent;
+}
+.badge::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: currentColor;
+}
+.badge-CONFIRMED { color: #2f6b47; background: #e3f1e7; border-color: #c6e2cf; }
+.badge-DECLINED { color: var(--color-rose); background: #f8e5e8; border-color: #efc8ce; }
+.badge-NO_RESPONSE { color: #7a6f63; background: #eee8de; border-color: #ded5c6; }
+.badge-ESCALATED { color: var(--color-amber); background: #fbebd6; border-color: #f1d4ae; }
+.badge-AWAITING_REPLY { color: var(--color-dusk); background: #e6edf4; border-color: #cddbe8; }
+.badge-PENDING { color: var(--color-mute); background: #efeeea; border-color: #e1dfd8; }
+.badge-AWAITING_REPLY::before { animation: pulse-dot 1.8s ease-in-out infinite; }
+
+@keyframes pulse-dot {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.35; transform: scale(0.7); }
+}
+
+@keyframes flash-row {
+  0% { background-color: rgba(111, 143, 118, 0.28); }
+  100% { background-color: transparent; }
+}
+.flash { animation: flash-row 1.6s ease-out; }
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.rise { animation: rise 0.55s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+
+@keyframes float {
+  0%, 100% { transform: translateY(0) rotate(var(--r, 0deg)); }
+  50% { transform: translateY(-8px) rotate(var(--r, 0deg)); }
+}
+.float { animation: float 7s ease-in-out infinite; }
+
+/* Tour spotlight */
+.tour-pop {
+  animation: rise 0.35s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Thin scrollbars on code/table areas */
+.thin-scroll::-webkit-scrollbar { height: 8px; width: 8px; }
+.thin-scroll::-webkit-scrollbar-thumb { background: var(--color-line-strong); border-radius: 8px; }
