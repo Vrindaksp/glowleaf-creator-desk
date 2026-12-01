@@ -4,6 +4,7 @@ import { maskEmail } from "@/lib/format";
 import { getConnectionPublic } from "@/lib/google/connection";
 import { oauthConfigured } from "@/lib/google/oauth";
 import { handle, json } from "@/lib/http";
+import { autoTick } from "@/lib/runs/auto";
 import type { StatusDTO } from "@/lib/types";
 
 export const runtime = "nodejs";
@@ -20,6 +21,7 @@ export const GET = handle(async () => {
       /* database unreachable: report as not connected, keep the page alive */
     }
   }
+  if (database !== "unconfigured") autoTick();
   const body: StatusDTO = {
     database,
     gmail: {

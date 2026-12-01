@@ -1,0 +1,22 @@
+# Automatically processes creator replies, sends due reminders and closes silent invitations, with no person involved.
+# GitHub runs this every 5 minutes (its minimum); it calls the app's heartbeat endpoint.
+name: Process creator replies
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+
+jobs:
+  tick:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Poll Gmail for replies, send due reminders, close silent invitations
+        env:
+          APP_URL: ${{ vars.APP_URL || 'https://glowleaf-creator-desk-nine.vercel.app' }}
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        run: |
+          if [ -n "$CRON_SECRET" ]; then
+            curl -fsS --retry 3 --max-time 120 -X POST -H "Authorization: Bearer $CRON_SECRET" "$APP_URL/api/cron/tick"
+          else
+            curl -fsS --retry 3 --max-time 120 -X POST "$APP_URL/api/cron/tick"
+          fi

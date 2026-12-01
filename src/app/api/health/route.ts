@@ -1,6 +1,7 @@
 import { config } from "@/lib/config";
 import { dbKind, ensureSchema } from "@/lib/db";
 import { handle, json } from "@/lib/http";
+import { autoTick } from "@/lib/runs/auto";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -17,6 +18,7 @@ export const GET = handle(async () => {
       databaseReady = false;
     }
   }
+  if (databaseReady) autoTick();
   return json({
     ok: true,
     service: "glowleaf-creator-outreach",
