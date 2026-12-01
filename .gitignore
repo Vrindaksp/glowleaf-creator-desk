@@ -27,3 +27,6 @@ local/
 
 .vercel
 .env*
+
+# demo recordings (contain real test inboxes: do not commit unless intended)
+demo/
