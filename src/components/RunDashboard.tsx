@@ -43,7 +43,7 @@ export function RunDashboard({ run, onUpdate, notify }: { run: RunDetailDTO | nu
 
   return (
     <div className="flex flex-col gap-6" id="run">
-      <Card data-tour="invitations" className="overflow-hidden" botanical={{ kind: "lavender", tone: "lavender" }}>
+      <Card data-tour="invitations" className="overflow-hidden">
         <CardHeader
           eyebrow="Step 3 · Live status"
           title={run ? `Campaign run${run.sourceName ? ` · ${run.sourceName}` : ""}` : "Invitations"}
@@ -221,7 +221,7 @@ function DeliveryChip({ m }: { m: MessageDTO }) {
 function EscalationQueue({ run }: { run: RunDetailDTO | null }) {
   const items = run?.invitations.filter((i) => i.status === "ESCALATED") ?? [];
   return (
-    <Card data-tour="escalations" className="flex flex-col" botanical={{ kind: "olive", tone: "peach" }}>
+    <Card data-tour="escalations" className="flex flex-col">
       <CardHeader eyebrow="Needs a human" title="Escalation queue" right={<Chip tone={items.length ? "warn" : "neutral"}>{items.length} waiting</Chip>} />
       <div className="flex flex-1 flex-col gap-3 px-6 pb-6 pt-3">
         <p className="text-[13.5px] leading-relaxed text-ink-2">If a creator asks for <strong className="text-ink">exclusivity</strong> or <strong className="text-ink">ad-usage rights</strong> the brief doesn&apos;t cover, the system neither agrees nor refuses. It emails you <code className="rounded bg-linen px-1.5 font-mono text-[12px]">ESCALATION [INV-xxx]</code> and lists it here.</p>
@@ -307,7 +307,7 @@ function ReplyHarness({ run, onUpdate, notify }: { run: RunDetailDTO | null; onU
 
   const disabled = !run;
   return (
-    <Card data-tour="harness" className="flex flex-col" botanical={{ kind: "fern", tone: "sage" }}>
+    <Card data-tour="harness" className="flex flex-col">
       <CardHeader eyebrow="Step 4 · Replies" title="Reply harness" right={run?.mode === "live" ? <Chip tone="warn">live: sends real emails</Chip> : <Chip tone="info">test tool</Chip>} />
       <div className="flex flex-1 flex-col gap-3 px-6 pb-6 pt-3">
         <p className="text-[13.5px] leading-relaxed text-ink-2">
@@ -347,7 +347,7 @@ function SummaryCard({ run, notify }: { run: RunDetailDTO | null; notify: Notify
   const ready = Boolean(run?.summary.ready);
   const open = run ? run.total - (run.counts.CONFIRMED + run.counts.DECLINED + run.counts.NO_RESPONSE + run.counts.ESCALATED) : 0;
   return (
-    <Card data-tour="summary" className="flex h-full flex-col" botanical={{ kind: "lavender", tone: "rose", side: "left" }}>
+    <Card data-tour="summary" className="flex h-full flex-col">
       <CardHeader eyebrow="Step 5 · The answer" title="Creator outreach summary" right={ready && run?.status === "COMPLETED" ? <Chip tone="good"><Icon name="check" size={12} /> Emailed once</Chip> : <Chip>{run ? `${open} open` : "Waiting"}</Chip>} />
       <div className="flex flex-1 flex-col gap-3 px-6 pb-6 pt-3">
         <p className="text-[13.5px] leading-relaxed text-ink-2">When every creator is confirmed or clearly accounted for, the manager gets <strong className="text-ink">one</strong> email with this exact text.</p>
@@ -384,7 +384,7 @@ function Mailbox({ run }: { run: RunDetailDTO | null }) {
     return all;
   }, [run, tab]);
   return (
-    <Card className="flex h-full flex-col" botanical={{ kind: "eucalyptus", tone: "sage" }}>
+    <Card className="flex h-full flex-col">
       <CardHeader eyebrow="Audit trail" title="Every email" right={
         <div className="seg inline-flex rounded-full p-0.5 text-[12.5px]">
           {(["all", "creators", "manager"] as const).map((t) => <button key={t} type="button" onClick={() => setTab(t)} className={`rounded-full px-3 py-1 font-medium capitalize ${tab === t ? "seg-on" : "text-ink-2 hover:bg-sage-50"}`}>{t === "manager" ? "Manager" : t}</button>)}

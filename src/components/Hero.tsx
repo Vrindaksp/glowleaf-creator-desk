@@ -28,13 +28,9 @@ export function Hero({ onSample, onTour, progress }: HeroProps) {
         </div>
         {/* botanicals frame the right side on desktop */}
         <div className="pointer-events-none absolute inset-y-0 right-0 hidden w-[52%] lg:block" aria-hidden="true">
-          <Botanical kind="eucalyptus" tone="sage" className="absolute -bottom-6 right-[30%] h-[88%] rotate-[-8deg]" />
-          <Botanical kind="lavender" tone="lavender" className="absolute -bottom-4 right-[8%] h-[96%] rotate-[7deg]" />
-          <Botanical kind="fern" tone="sage" outline className="absolute -bottom-4 right-[-3%] h-[70%] rotate-[18deg] opacity-80" />
-          <Botanical kind="olive" tone="peach" outline className="absolute -bottom-6 right-[46%] h-[62%] rotate-[-22deg] opacity-70" />
+          <Botanical kind="eucalyptus" tone="sage" className="absolute -bottom-8 right-[26%] h-[70%] rotate-[-8deg]" />
+          <Botanical kind="lavender" tone="lavender" className="absolute -bottom-6 right-[8%] h-[78%] rotate-[7deg]" />
           <Droplet size={30} tone="lavender" className="float absolute left-[12%] top-[16%]" />
-          <Droplet size={20} tone="rose" className="float absolute left-[44%] top-[7%]" />
-          <Droplet size={24} tone="sage" className="float absolute right-[40%] top-[56%]" />
         </div>
 
         <div className="relative grid items-center gap-10 lg:grid-cols-[1.05fr_0.95fr]">
@@ -108,8 +104,7 @@ export function HowItWorks() {
         {MOVES.map((m) => (
           <li key={m.n} className="surface lift overflow-hidden">
             <div className={`grain relative flex h-[168px] items-end justify-center overflow-hidden bg-gradient-to-b ${m.tint}`}>
-              <Botanical kind={m.kind} tone={m.tone} className="h-[150%] translate-y-[22%]" />
-              <Droplet size={16} tone={m.tone} className="absolute left-[16%] top-[22%] opacity-90" />
+              <Botanical kind={m.kind} tone={m.tone} className="h-[118%] translate-y-[28%]" />
             </div>
             <div className="px-5 pb-6 pt-3">
               <p className="text-[11px] font-semibold tracking-[0.18em] text-sage-600">{m.n}</p>
@@ -127,9 +122,7 @@ export function AskBand() {
   return (
     <section className="grain relative mt-10 overflow-hidden rounded-[40px] bg-gradient-to-br from-[#f7eedb] to-[#efe2c8] px-7 py-12 sm:px-14" aria-label="Ask the assistant">
       <div className="pointer-events-none absolute inset-y-0 right-0 hidden w-[42%] md:block" aria-hidden="true">
-        <Botanical kind="olive" tone="sage" className="absolute -bottom-6 right-[24%] h-[110%] rotate-[-10deg]" />
-        <Botanical kind="lavender" tone="lavender" className="absolute -bottom-4 right-[4%] h-[100%] rotate-[8deg]" />
-        <Droplet size={22} tone="lavender" className="float absolute left-[8%] top-[20%]" />
+        <Botanical kind="lavender" tone="lavender" className="absolute -bottom-6 right-[10%] h-[88%] rotate-[8deg]" />
       </div>
       <div className="relative grid items-center gap-8 md:grid-cols-[1.4fr_1fr]">
         <div>
