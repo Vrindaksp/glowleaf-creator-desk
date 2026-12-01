@@ -99,7 +99,7 @@ export function UploadCard({ status, onRunCreated, notify }: { status: StatusDTO
   const groupedErrors = (["File", "Creators", "Invitations"] as const).map((s) => ({ sheet: s, items: (fail?.errors ?? []).filter((e) => e.sheet === s) })).filter((g) => g.items.length);
 
   return (
-    <Card data-tour="upload" className="lift flex flex-col" id="upload" botanical={{ kind: "eucalyptus", tone: "sage" }}>
+    <Card data-tour="upload" className="lift flex flex-col" id="upload">
       <CardHeader
         eyebrow="Step 2"
         title="Upload the roster"
@@ -129,7 +129,7 @@ export function UploadCard({ status, onRunCreated, notify }: { status: StatusDTO
           >
             {phase === "validating" ? <Spinner size={22} /> : <span className="grid h-11 w-11 place-items-center rounded-full bg-paper text-sage-700 shadow-sm"><Icon name="upload" size={20} /></span>}
             <span className="text-[15px] font-medium text-ink">{phase === "validating" ? `Checking ${file?.name}…` : "Drop your roster here, or click to choose"}</span>
-            <span className="text-[12.5px] text-mute">.xlsx · up to 4 MB</span>
+            <span className="text-[13px] text-mute">.xlsx · up to 4 MB</span>
             <input ref={input} id="roster-file" data-testid="roster-file-input" type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" className="sr-only" onChange={(e) => { const f = e.target.files?.[0]; if (f) check(f); }} />
           </label>
         )}
@@ -144,11 +144,11 @@ export function UploadCard({ status, onRunCreated, notify }: { status: StatusDTO
                 <div className="mt-3 flex max-h-72 flex-col gap-3 overflow-auto thin-scroll pr-1">
                   {groupedErrors.map((g) => (
                     <div key={g.sheet}>
-                      <p className="mb-1 text-[11px] font-semibold uppercase tracking-[0.12em] text-mute">{g.sheet === "File" ? "Workbook" : `${g.sheet} sheet`}</p>
+                      <p className="mb-1 text-[12px] font-semibold uppercase tracking-[0.12em] text-mute">{g.sheet === "File" ? "Workbook" : `${g.sheet} sheet`}</p>
                       <ul className="flex flex-col gap-1.5">
                         {g.items.map((e, i) => (
                           <li key={i} className="flex gap-2 rounded-xl bg-paper/80 px-3 py-2 text-[13.5px] text-ink-2">
-                            {e.row !== null && <span className="mt-px shrink-0 rounded-md bg-linen px-1.5 text-[11px] font-semibold text-mute">row {e.row}</span>}
+                            {e.row !== null && <span className="mt-px shrink-0 rounded-md bg-linen px-1.5 text-[12px] font-semibold text-mute">row {e.row}</span>}
                             <span>{e.message}</span>
                           </li>
                         ))}
@@ -169,23 +169,23 @@ export function UploadCard({ status, onRunCreated, notify }: { status: StatusDTO
               <p className="font-semibold text-sage-900">Roster looks good</p>
               <Chip tone="good">{ok.counts.invitations} invitations</Chip>
               <Chip>{ok.counts.creators} creators</Chip>
-              <span className="ml-auto text-[12.5px] text-mute">{file?.name}</span>
+              <span className="ml-auto text-[13px] text-mute">{file?.name}</span>
             </div>
             {ok.warnings.length > 0 && (
-              <ul className="mt-3 flex flex-col gap-1 text-[12.5px] text-amber">
+              <ul className="mt-3 flex flex-col gap-1 text-[13px] text-amber">
                 {ok.warnings.slice(0, 4).map((w, i) => <li key={i}>⚠ {w.message}</li>)}
                 {ok.warnings.length > 4 && <li>…and {ok.warnings.length - 4} more</li>}
               </ul>
             )}
             <div className="mt-3 max-h-52 overflow-auto rounded-xl border border-line bg-paper/80 thin-scroll">
-              <table className="w-full text-left text-[12.5px]">
-                <thead className="sticky top-0 bg-paper text-[11px] uppercase tracking-wider text-mute">
+              <table className="w-full text-left text-[13px]">
+                <thead className="sticky top-0 bg-paper text-[12px] uppercase tracking-wider text-mute">
                   <tr><th className="px-3 py-2">Invite</th><th className="px-3 py-2">Creator</th><th className="hidden px-3 py-2 sm:table-cell">Deliverables</th><th className="px-3 py-2">Deadline</th><th className="px-3 py-2 text-right">Offer</th></tr>
                 </thead>
                 <tbody>
                   {ok.preview.map((p) => (
                     <tr key={p.inviteId} className="border-t border-line">
-                      <td className="px-3 py-1.5 font-mono text-[12px]">{p.inviteId}</td>
+                      <td className="px-3 py-1.5 font-mono text-[13px]">{p.inviteId}</td>
                       <td className="px-3 py-1.5"><div className="font-medium text-ink">{p.creatorName}</div><div className="text-mute">{p.creatorEmail}</div></td>
                       <td className="hidden px-3 py-1.5 text-ink-2 sm:table-cell">{p.deliverables}</td>
                       <td className="px-3 py-1.5 text-ink-2">{p.postDeadline}</td>
@@ -210,7 +210,7 @@ export function UploadCard({ status, onRunCreated, notify }: { status: StatusDTO
               </Button>
               <Button variant="ghost" onClick={reset} disabled={phase === "sending"}>Cancel</Button>
             </div>
-            <p className="mt-2 text-[12.5px] text-mute">
+            <p className="mt-2 text-[13px] text-mute">
               {mode === "live" ? "Real emails go to the creators in this sheet from your Gmail." : "Sandbox records every email in the app instead of sending: perfect for testing and the reply harness."}
               {mode === "live" && reservedCount > 0 && ` ${reservedCount} address${reservedCount > 1 ? "es are" : " is"} on example.com-style domains that can't receive mail, so those are recorded, not sent.`}
             </p>
@@ -221,7 +221,7 @@ export function UploadCard({ status, onRunCreated, notify }: { status: StatusDTO
           <summary className="cursor-pointer select-none list-none text-mute hover:text-ink"><span className="inline-block transition group-open:rotate-90"><Icon name="chevron" size={12} /></span> Try the edge cases: invalid sample files</summary>
           <div className="mt-2 flex flex-wrap gap-1.5">
             {INVALID_SAMPLES.map((s) => (
-              <button key={s.file} type="button" onClick={() => loadSample(`/samples/${s.file}`)} className="rounded-full border border-line-strong bg-paper/80 px-3 py-1 text-[12.5px] hover:bg-paper">{s.label}</button>
+              <button key={s.file} type="button" data-testid={s.file === "invalid-unknown-creator.xlsx" ? "load-invalid" : undefined} onClick={() => loadSample(`/samples/${s.file}`)} className="rounded-full border border-line-strong bg-paper/80 px-3 py-1 text-[13px] hover:bg-paper">{s.label}</button>
             ))}
           </div>
         </details>

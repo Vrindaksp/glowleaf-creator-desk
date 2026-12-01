@@ -102,8 +102,8 @@ export function Tour({ open, steps, onClose }: { open: boolean; steps: TourStep[
 
       <div role="dialog" aria-modal="true" aria-labelledby="tour-title" key={i} style={popStyle} className="tour-pop surface absolute !bg-paper p-5 shadow-[0_30px_80px_-20px_rgba(20,30,24,.55)]">
         <div className="mb-2 flex items-center justify-between">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-sage-600">Step {i + 1} of {steps.length}</p>
-          <button type="button" onClick={() => onClose(false)} className="rounded-full px-2 py-0.5 text-[12px] text-mute hover:bg-linen" aria-label="Skip tour">Skip</button>
+          <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-sage-600">Step {i + 1} of {steps.length}</p>
+          <button type="button" onClick={() => onClose(false)} className="rounded-full px-2 py-0.5 text-[13px] text-mute hover:bg-linen" aria-label="Skip tour">Skip</button>
         </div>
         <h3 id="tour-title" className="font-display text-[21px] leading-tight text-ink">{step.title}</h3>
         <p className="mt-2 text-[14px] leading-relaxed text-ink-2" aria-live="polite">{step.body}</p>

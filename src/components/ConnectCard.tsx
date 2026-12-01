@@ -34,7 +34,7 @@ export function ConnectCard({ status, notify, refresh }: { status: StatusDTO | n
   }
 
   return (
-    <Card data-tour="connect" className="lift flex flex-col" id="connect" botanical={{ kind: "lavender", tone: "lavender" }}>
+    <Card data-tour="connect" className="lift flex flex-col" id="connect">
       <CardHeader eyebrow="Step 1" title="Connect Gmail" right={g?.connected ? <Chip tone="good"><Icon name="check" size={12} /> Connected</Chip> : <Chip>Not connected</Chip>} />
       <div className="flex flex-1 flex-col gap-4 px-6 pb-6 pt-3">
         <p className="text-[14.5px] leading-relaxed text-ink-2">
@@ -52,7 +52,7 @@ export function ConnectCard({ status, notify, refresh }: { status: StatusDTO | n
           <div className="rounded-2xl border border-[#f1d4ae] bg-[#fbebd6]/60 p-4 text-sm text-amber">Google access expired or was revoked. Please reconnect.</div>
         ) : !g?.configured ? (
           <div className="rounded-2xl border border-line bg-linen/70 p-4 text-[13.5px] leading-relaxed text-ink-2">
-            Google sign-in isn&apos;t configured on this deployment yet (<code className="font-mono text-[12px]">GOOGLE_CLIENT_ID</code>, <code className="font-mono text-[12px]">GOOGLE_CLIENT_SECRET</code>, <code className="font-mono text-[12px]">APP_SECRET</code>). You can still run everything in <strong>Sandbox</strong> mode.
+            Google sign-in isn&apos;t configured on this deployment yet (<code className="font-mono text-[13px]">GOOGLE_CLIENT_ID</code>, <code className="font-mono text-[13px]">GOOGLE_CLIENT_SECRET</code>, <code className="font-mono text-[13px]">APP_SECRET</code>). You can still run everything in <strong>Sandbox</strong> mode.
           </div>
         ) : (
           <div className="rounded-2xl border border-line bg-linen/70 p-4 text-[13.5px] leading-relaxed text-ink-2">Nothing is sent until you connect an account and start a run. We ask for permission to send mail and read replies, nothing else.</div>

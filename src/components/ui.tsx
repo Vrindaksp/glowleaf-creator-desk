@@ -54,8 +54,8 @@ export function CardHeader({ eyebrow, title, right, swatch = "lavender" }: { eye
   return (
     <div className="flex items-start justify-between gap-4 px-6 pt-6">
       <div>
-        {eyebrow && <p className="mb-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-sage-600">{eyebrow}</p>}
-        <h2 className="font-display text-[22px] leading-tight text-ink">{title}</h2>
+        {eyebrow && <p className="mb-1 text-[12px] font-semibold uppercase tracking-[0.14em] text-sage-600">{eyebrow}</p>}
+        <h2 className="font-display text-[22px] font-bold leading-tight text-ink [font-weight:700]">{title}</h2>
         <Swoosh tone={swatch} className="mt-1 h-[9px] w-[86px]" />
       </div>
       {right}
@@ -71,7 +71,7 @@ export function Chip({ children, tone = "neutral" }: { children: ReactNode; tone
     bad: "bg-[#f8e5e8] text-rose border-[#efc8ce]",
     info: "bg-[#e6edf4] text-dusk border-[#cddbe8]",
   }[tone];
-  return <span className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11.5px] font-medium ${tones}`}>{children}</span>;
+  return <span className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[12.5px] font-medium ${tones}`}>{children}</span>;
 }
 
 export function Spinner({ size = 16 }: { size?: number }) {

@@ -79,7 +79,7 @@ export function Assistant({ runId }: { runId: string | null }) {
             <span className="grid h-9 w-9 place-items-center rounded-2xl bg-ink text-cream"><Icon name="sparkle" size={16} /></span>
             <div className="min-w-0 flex-1">
               <p className="font-display text-[18px] leading-tight">Ask Glowleaf</p>
-              <p className="truncate text-[12px] text-ink-2">{runId ? "Knows about your open run" : "Open a run for run-specific answers"}</p>
+              <p className="truncate text-[13px] text-ink-2">{runId ? "Knows about your open run" : "Open a run for run-specific answers"}</p>
             </div>
             <button type="button" onClick={() => setOpen(false)} className="rounded-full p-1.5 text-ink-2 hover:bg-paper/70" aria-label="Close assistant"><Icon name="x" size={16} /></button>
           </header>
@@ -97,7 +97,7 @@ export function Assistant({ runId }: { runId: string | null }) {
 
           {lastFollowUps.length > 0 && !busy && (
             <div className="flex flex-wrap gap-1.5 px-4 pb-2">
-              {lastFollowUps.map((s) => <button key={s} type="button" onClick={() => ask(s)} className="rounded-full border border-line-strong bg-paper px-3 py-1 text-[12px] text-ink-2 transition hover:bg-sage-50">{s}</button>)}
+              {lastFollowUps.map((s) => <button key={s} type="button" onClick={() => ask(s)} className="rounded-full border border-line-strong bg-paper px-3 py-1 text-[13px] text-ink-2 transition hover:bg-sage-50">{s}</button>)}
             </div>
           )}
 
@@ -109,8 +109,8 @@ export function Assistant({ runId }: { runId: string | null }) {
       )}
 
       <button type="button" onClick={() => setOpen((v) => !v)} aria-expanded={open} data-testid="assistant-launcher" data-tour="assistant"
-        className="fixed bottom-5 right-3 z-[91] inline-flex h-12 items-center gap-2 rounded-full btn-purple px-5 text-[14px] font-medium transition hover:-translate-y-0.5 active:scale-[0.98] sm:right-6">
-        <Icon name={open ? "x" : "sparkle"} size={16} /> {open ? "Close" : "Ask Glowleaf"}
+        className="fixed bottom-5 right-3 z-[91] inline-flex h-12 items-center gap-2 rounded-full btn-purple px-3.5 text-[14px] font-medium sm:px-5 transition hover:-translate-y-0.5 active:scale-[0.98] sm:right-6">
+        <Icon name={open ? "x" : "sparkle"} size={16} /> <span className="hidden sm:inline">{open ? "Close" : "Ask Glowleaf"}</span>
       </button>
     </>
   );

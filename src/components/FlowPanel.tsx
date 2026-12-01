@@ -68,10 +68,10 @@ function BoxView({ b, active }: { b: Box; active: boolean }) {
   return (
     <div className={`rounded-2xl border p-3 text-left transition ${tone} ${active ? "shadow-[0_8px_24px_-10px_rgba(61,91,71,.5)] ring-2 ring-sage-500/60" : ""}`}>
       <div className="flex items-start gap-2">
-        <span className="mt-px grid h-5 min-w-5 place-items-center rounded-full bg-sage-700 px-1 text-[10.5px] font-semibold text-cream">{b.n}</span>
+        <span className="mt-px grid h-5 min-w-5 place-items-center rounded-full bg-sage-700 px-1 text-[11.5px] font-semibold text-cream">{b.n}</span>
         <div>
-          <p className="text-[12.5px] font-semibold leading-snug text-ink">{b.title}</p>
-          {b.note && <p className="mt-0.5 text-[11.5px] leading-snug text-mute">{b.note}</p>}
+          <p className="text-[13px] font-semibold leading-snug text-ink">{b.title}</p>
+          {b.note && <p className="mt-0.5 text-[12.5px] leading-snug text-mute">{b.note}</p>}
         </div>
       </div>
     </div>
@@ -83,10 +83,10 @@ export function FlowPanel({ stage }: { stage: number }): ReactNode {
     <div data-testid="flow-panel" className="surface rise overflow-hidden" data-tour="flow">
       <div className="flex flex-wrap items-end justify-between gap-2 px-6 pb-2 pt-5">
         <div>
-          <p className="mb-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-sage-600">How it flows</p>
+          <p className="mb-1 text-[12px] font-semibold uppercase tracking-[0.14em] text-sage-600">How it flows</p>
           <h2 className="font-display text-[22px] leading-tight">From upload to one clear answer</h2>
         </div>
-        <div className="flex flex-wrap gap-2 text-[11.5px] text-mute">
+        <div className="flex flex-wrap gap-2 text-[12.5px] text-mute">
           <span className="inline-flex items-center gap-1.5"><i className="h-2.5 w-2.5 rounded bg-[#eef3f8] ring-1 ring-[#cddbe8]" /> code decides</span>
           <span className="inline-flex items-center gap-1.5"><i className="h-2.5 w-2.5 rounded bg-sage-50 ring-1 ring-sage-300" /> AI reads &amp; writes</span>
           <span className="inline-flex items-center gap-1.5"><i className="h-2.5 w-2.5 rounded bg-[#fbebd6] ring-1 ring-[#f1d4ae]" /> human review</span>
@@ -96,7 +96,7 @@ export function FlowPanel({ stage }: { stage: number }): ReactNode {
         <div className="grid min-w-[980px] gap-2" style={{ gridTemplateColumns: "150px repeat(6, minmax(0, 1fr))" }}>
           <div />
           {STAGES.map((s, i) => (
-            <div key={s} className={`rounded-xl px-3 py-2 text-center text-[11px] font-semibold uppercase tracking-[0.12em] transition ${i === stage ? "bg-sage-700 text-cream" : "bg-linen text-mute"}`}>
+            <div key={s} className={`rounded-xl px-3 py-2 text-center text-[12px] font-semibold uppercase tracking-[0.12em] transition ${i === stage ? "bg-sage-700 text-cream" : "bg-linen text-mute"}`}>
               {s}
             </div>
           ))}
@@ -104,7 +104,7 @@ export function FlowPanel({ stage }: { stage: number }): ReactNode {
             <div key={a.name} className="contents">
               <div className="flex flex-col justify-center pr-2">
                 <p className="text-[13px] font-semibold text-ink">{a.name}</p>
-                <p className="text-[11px] leading-snug text-mute">{a.role}</p>
+                <p className="text-[12px] leading-snug text-mute">{a.role}</p>
               </div>
               {STAGES.map((s, i) => (
                 <div key={s} className={`flex flex-col gap-2 rounded-xl p-1 ${i === stage ? "bg-sage-50/70" : ""}`}>

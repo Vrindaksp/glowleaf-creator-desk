@@ -143,6 +143,11 @@ export function App() {
     setTimeout(() => document.querySelector<HTMLButtonElement>("[data-testid=load-sample]")?.click(), 500);
   }
 
+  function loadInvalidFromHero() {
+    document.getElementById("upload")?.scrollIntoView({ behavior: "smooth", block: "center" });
+    setTimeout(() => document.querySelector<HTMLButtonElement>("[data-testid=load-invalid]")?.click(), 500);
+  }
+
   function dismissIntro() {
     setIntroVisible(false);
     save(INTRO_KEY, true);
@@ -175,29 +180,29 @@ export function App() {
   return (
     <div className="min-h-screen pb-24">
       <header className="sticky top-0 z-40 border-b border-line bg-cream/75 backdrop-blur-xl backdrop-saturate-150">
-        <div className="mx-auto flex h-14 max-w-[1160px] items-center gap-3 px-4 sm:px-6">
+        <div className="mx-auto flex h-14 max-w-[1160px] items-center gap-2 px-3 sm:gap-3 sm:px-6">
           <a href="/" className="flex items-center gap-2.5" aria-label="Glowleaf home">
             <LeafMark size={26} />
             <span className="font-display text-[19px] leading-none">Glowleaf</span>
-            <span className="hidden text-[12px] uppercase tracking-[0.16em] text-mute sm:inline">Creator desk</span>
+            <span className="hidden text-[13px] uppercase tracking-[0.16em] text-mute sm:inline">Creator desk</span>
           </a>
           <div className="ml-auto flex items-center gap-2">
             <span className="hidden md:inline-flex">
               {status && <Chip tone={connected ? "good" : "neutral"}><i className={`h-1.5 w-1.5 rounded-full ${connected ? "bg-sage-600" : "bg-mute/50"}`} /> {connected ? `Gmail · ${status.gmail.email}` : "Gmail not connected"}</Chip>}
             </span>
             <Button size="sm" variant="secondary" onClick={toggleFlow} aria-pressed={flowOpen} data-testid="flow-toggle" data-tour="flow-toggle">
-              <Icon name="sparkle" size={14} /> Flow
+              <Icon name="sparkle" size={14} /> <span className="hidden sm:inline">Flow</span>
               <span aria-hidden="true" className={`relative ml-0.5 inline-block h-4 w-7 rounded-full transition ${flowOpen ? "bg-sage-600" : "bg-line-strong"}`}>
                 <i className={`absolute top-0.5 h-3 w-3 rounded-full bg-white shadow transition-all ${flowOpen ? "left-3.5" : "left-0.5"}`} />
               </span>
             </Button>
-            <Button size="sm" variant="primary" onClick={startTour} data-testid="take-tour" data-tour="tour-button"><Icon name="help" size={14} /> Take a tour</Button>
+            <Button size="sm" variant="primary" onClick={startTour} data-testid="take-tour" data-tour="tour-button"><Icon name="help" size={14} /> <span className="sm:hidden">Tour</span><span className="hidden sm:inline">Take a tour</span></Button>
           </div>
         </div>
       </header>
 
       <main className="mx-auto max-w-[1160px] px-4 sm:px-6">
-        <Hero onSample={loadSampleFromHero} onTour={startTour} progress={progress} />
+        <Hero onSample={loadSampleFromHero} onTour={startTour} onInvalid={loadInvalidFromHero} progress={run ? progress : []} />
 
         {status?.database === "unconfigured" && (
           <div role="alert" className="mb-6 rounded-2xl border border-[#f1d4ae] bg-[#fbebd6]/60 px-5 py-4 text-[14px] text-amber">
@@ -231,13 +236,13 @@ export function App() {
 
         <AskBand />
 
-        <footer className="mt-14 border-t border-line pt-6 text-center text-[12.5px] text-mute">
+        <footer className="mt-14 border-t border-line pt-6 text-center text-[13px] text-mute">
           Fees are never negotiated above the approved maximum: that rule lives in code and in the database, not in the AI. · <a className="underline decoration-line-strong underline-offset-2 hover:text-ink" href="/api/health">API</a>
         </footer>
       </main>
 
       {introVisible && !tourOpen && (
-        <div role="region" aria-label="Welcome" className="surface rise fixed bottom-24 right-4 z-50 w-[min(340px,calc(100vw-2rem))] p-5 shadow-[0_24px_60px_-20px_rgba(30,42,35,.4)] sm:right-6" data-testid="intro-prompt">
+        <div role="region" aria-label="Welcome" className="surface rise fixed bottom-24 right-4 z-50 hidden sm:block w-[min(340px,calc(100vw-2rem))] p-5 shadow-[0_24px_60px_-20px_rgba(30,42,35,.4)] sm:right-6" data-testid="intro-prompt">
           <button type="button" onClick={dismissIntro} className="absolute right-3 top-3 rounded-full p-1 text-mute hover:bg-linen" aria-label="Dismiss"><Icon name="x" size={14} /></button>
           <p className="font-display text-[19px] leading-snug">New here?</p>
           <p className="mt-1 text-[13.5px] leading-relaxed text-ink-2">Take a one-minute guided tour: connect, upload, edge cases, replies and the final summary.</p>

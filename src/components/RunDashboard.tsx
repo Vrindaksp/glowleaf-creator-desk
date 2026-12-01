@@ -39,6 +39,7 @@ export function RunDashboard({ run, onUpdate, notify }: { run: RunDetailDTO | nu
     }
   }, [run]);
 
+  const escalated = run?.invitations.filter((i) => i.status === "ESCALATED") ?? [];
   const settled = run ? run.counts.CONFIRMED + run.counts.DECLINED + run.counts.NO_RESPONSE + run.counts.ESCALATED : 0;
 
   return (
@@ -54,6 +55,14 @@ export function RunDashboard({ run, onUpdate, notify }: { run: RunDetailDTO | nu
             </div>
           )}
         />
+        {escalated.length > 0 && (
+          <div role="status" className="mx-6 mt-4 flex flex-wrap items-center gap-3 rounded-2xl border border-[#f0b979] bg-[#fff1da] px-4 py-3 text-[14px] text-[#8a4b12]">
+            <span className="relative flex h-2.5 w-2.5"><i className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#e08a2e] opacity-60" /><i className="relative inline-flex h-2.5 w-2.5 rounded-full bg-[#d98a3d]" /></span>
+            <strong>{escalated.length} {escalated.length === 1 ? "invitation needs" : "invitations need"} your decision</strong>
+            <span className="hidden text-[#a45f22] sm:inline">The creator asked for something the brief doesn&apos;t cover.</span>
+            <button type="button" onClick={() => document.querySelector("[data-tour=escalations]")?.scrollIntoView({ behavior: "smooth", block: "center" })} className="ml-auto rounded-full bg-[#d98a3d] px-4 py-1.5 text-[13px] font-semibold text-white hover:brightness-105">Review now</button>
+          </div>
+        )}
         {!run ? (
           <div className="px-6 pb-8 pt-4">
             <div className="rounded-2xl border border-dashed border-line-strong bg-linen/40 px-6 py-10 text-center">
@@ -74,7 +83,7 @@ export function RunDashboard({ run, onUpdate, notify }: { run: RunDetailDTO | nu
               <div className="flex h-2.5 overflow-hidden rounded-full bg-linen" role="progressbar" aria-valuemin={0} aria-valuemax={run.total} aria-valuenow={settled} aria-label="Invitations accounted for">
                 {ALL_STATUSES.map((s) => run.counts[s] > 0 && <div key={s} style={{ width: `${(run.counts[s] / run.total) * 100}%`, background: BAR_COLORS[s] }} className="transition-all duration-700" title={`${STATUS_LABEL[s]}: ${run.counts[s]}`} />)}
               </div>
-              <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[12px] text-mute">
+              <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-mute">
                 {ALL_STATUSES.filter((s) => run.counts[s] > 0).map((s) => <span key={s} className="inline-flex items-center gap-1.5"><i className="h-2 w-2 rounded-full" style={{ background: BAR_COLORS[s] }} />{STATUS_LABEL[s].toLowerCase()} {run.counts[s]}</span>)}
               </div>
             </div>
@@ -144,8 +153,8 @@ function InvitationCard({ inv, open, flash, onToggle, messages, events }: { inv:
             <span className="font-semibold text-ink">{inv.creatorName}</span>
             <LabelTag>№ {inv.inviteId}</LabelTag>
           </div>
-          <p className="truncate text-[12.5px] text-mute">{inv.deliverables} · due {inv.postDeadline}</p>
-          <p className="mt-1 text-[12.5px] leading-snug text-ink-2">{sub}</p>
+          <p className="truncate text-[13px] text-mute">{inv.deliverables} · due {inv.postDeadline}</p>
+          <p className="mt-1 text-[13px] leading-snug text-ink-2">{sub}</p>
         </div>
         <div className="flex shrink-0 flex-col items-end gap-1.5">
           <StatusBadge status={inv.status} />
@@ -164,10 +173,10 @@ function InvitationCard({ inv, open, flash, onToggle, messages, events }: { inv:
             {messages.map((m) => <MessageBubble key={m.id} m={m} />)}
           </div>
           <div className="md:col-span-2">
-            <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-mute">Decision trail</p>
+            <p className="mb-2 text-[12px] font-semibold uppercase tracking-[0.12em] text-mute">Decision trail</p>
             <ol className="flex flex-col gap-2 border-l border-line-strong pl-4">
               {events.map((e) => (
-                <li key={e.id} className="relative text-[12.5px] leading-snug text-ink-2">
+                <li key={e.id} className="relative text-[13px] leading-snug text-ink-2">
                   <i className="absolute -left-[21px] top-1.5 h-2 w-2 rounded-full bg-sage-500" />
                   <span className="font-semibold text-ink">{e.type.replace(/_/g, " ").toLowerCase()}</span>: {e.detail}
                 </li>
@@ -185,13 +194,13 @@ function MessageBubble({ m }: { m: MessageDTO }) {
   const i = m.interpretation;
   return (
     <div className={`rounded-2xl border px-4 py-3 ${inbound ? "border-[#cddbe8] bg-[#eef3f8]" : "border-line bg-paper"}`}>
-      <div className="mb-1 flex flex-wrap items-center gap-1.5 text-[11px]">
+      <div className="mb-1 flex flex-wrap items-center gap-1.5 text-[12px]">
         <span className="font-semibold uppercase tracking-wider text-mute">{inbound ? "Creator reply" : m.kind.replace(/_/g, " ")}</span>
         <DeliveryChip m={m} />
         {m.source && !inbound && <Chip>{m.source === "gemini" ? "✦ Gemini draft" : m.source === "template" ? "Template" : m.source}</Chip>}
         <span className="ml-auto text-mute">{timeAgo(m.createdAt)}</span>
       </div>
-      <p className="text-[12px] font-medium text-ink-2">{m.subject}</p>
+      <p className="text-[13px] font-medium text-ink-2">{m.subject}</p>
       <p className="mt-1.5 whitespace-pre-wrap text-[13px] leading-relaxed text-ink">{m.body}</p>
       {i && (
         <div className="mt-2 flex flex-wrap gap-1.5 border-t border-[#cddbe8] pt-2">
@@ -221,10 +230,10 @@ function DeliveryChip({ m }: { m: MessageDTO }) {
 function EscalationQueue({ run }: { run: RunDetailDTO | null }) {
   const items = run?.invitations.filter((i) => i.status === "ESCALATED") ?? [];
   return (
-    <Card data-tour="escalations" className="flex flex-col">
-      <CardHeader eyebrow="Needs a human" title="Escalation queue" right={<Chip tone={items.length ? "warn" : "neutral"}>{items.length} waiting</Chip>} />
+    <Card data-tour="escalations" className="flex flex-col" style={items.length ? { borderColor: "#f0b979", borderWidth: 2, boxShadow: "0 30px 60px -30px rgba(217,138,61,.65)" } : undefined}>
+      <CardHeader eyebrow="Needs a human" title={items.length ? `${items.length} ${items.length === 1 ? "invitation needs" : "invitations need"} your decision` : "Escalation queue"} right={<Chip tone={items.length ? "warn" : "neutral"}>{items.length} waiting</Chip>} />
       <div className="flex flex-1 flex-col gap-3 px-6 pb-6 pt-3">
-        <p className="text-[13.5px] leading-relaxed text-ink-2">If a creator asks for <strong className="text-ink">exclusivity</strong> or <strong className="text-ink">ad-usage rights</strong> the brief doesn&apos;t cover, the system neither agrees nor refuses. It emails you <code className="rounded bg-linen px-1.5 font-mono text-[12px]">ESCALATION [INV-xxx]</code> and lists it here.</p>
+        <p className="text-[13.5px] leading-relaxed text-ink-2">If a creator asks for <strong className="text-ink">exclusivity</strong> or <strong className="text-ink">ad-usage rights</strong> the brief doesn&apos;t cover, the system neither agrees nor refuses. It emails you <code className="rounded bg-linen px-1.5 font-mono text-[13px]">ESCALATION [INV-xxx]</code> and lists it here.</p>
         {items.length === 0 ? (
           <div className="rounded-2xl border border-dashed border-line-strong bg-linen/40 px-4 py-6 text-center text-[13.5px] text-mute">Nothing needs your decision right now.</div>
         ) : (
@@ -234,12 +243,12 @@ function EscalationQueue({ run }: { run: RunDetailDTO | null }) {
             const mgr = msgs.find((m) => m.kind === "ESCALATION");
             return (
               <div key={i.id} className="rounded-2xl border border-[#f1d4ae] bg-[#fbebd6]/40 p-4" data-testid="escalation-item">
-                <div className="flex flex-wrap items-center gap-2"><span className="font-mono text-[12.5px] font-semibold">{i.inviteId}</span><span className="font-medium">{i.creatorName}</span><StatusBadge status="ESCALATED" /></div>
+                <div className="flex flex-wrap items-center gap-2"><span className="font-mono text-[13px] font-semibold">{i.inviteId}</span><span className="font-medium">{i.creatorName}</span><StatusBadge status="ESCALATED" /></div>
                 <p className="mt-1.5 text-[13px] text-ink-2"><strong className="text-ink">Asked for:</strong> {i.escalationReason}</p>
                 {theirs && <blockquote className="mt-2 border-l-2 border-[#e6b98a] pl-3 text-[13px] italic text-ink-2">{theirs.body.slice(0, 280)}</blockquote>}
-                <div className="mt-3 flex flex-wrap items-center gap-2 text-[12px] text-mute">
+                <div className="mt-3 flex flex-wrap items-center gap-2 text-[13px] text-mute">
                   {mgr && <span><Icon name="mail" size={12} className="mr-1 inline" />ESCALATION [{i.inviteId}] → {mgr.toEmail} ({mgr.delivery === "sent" ? "sent" : mgr.delivery})</span>}
-                  <a className="ml-auto rounded-full border border-line-strong bg-paper px-3 py-1 text-[12px] font-medium text-ink hover:bg-linen" href={`mailto:${i.creatorEmail}?subject=${encodeURIComponent(`[${i.inviteId}] Collaboration invite: ${i.campaign}`)}`}>Reply to creator</a>
+                  <a className="ml-auto rounded-full border border-line-strong bg-paper px-3 py-1 text-[13px] font-medium text-ink hover:bg-linen" href={`mailto:${i.creatorEmail}?subject=${encodeURIComponent(`[${i.inviteId}] Collaboration invite: ${i.campaign}`)}`}>Reply to creator</a>
                 </div>
               </div>
             );
@@ -318,7 +327,7 @@ function ReplyHarness({ run, onUpdate, notify }: { run: RunDetailDTO | null; onU
         ) : (
           <>
             <div className="flex flex-wrap items-center gap-2">
-              <label className="text-[12.5px] font-medium text-ink-2" htmlFor="harness-invite">Reply from</label>
+              <label className="text-[13px] font-medium text-ink-2" htmlFor="harness-invite">Reply from</label>
               <select id="harness-invite" data-testid="harness-invite" value={sel?.inviteId ?? ""} onChange={(e) => setInviteId(e.target.value)} className="field h-9 rounded-full px-3 text-[13px]">
                 {run.invitations.map((i) => <option key={i.id} value={i.inviteId}>{i.inviteId} · {i.creatorName} · {STATUS_LABEL[i.status].toLowerCase()}</option>)}
               </select>
@@ -333,7 +342,7 @@ function ReplyHarness({ run, onUpdate, notify }: { run: RunDetailDTO | null; onU
               <Button size="sm" onClick={() => tick(false)} disabled={busy !== null}>{busy === "tick" ? <Spinner /> : <Icon name="refresh" size={14} />} Check replies</Button>
               <Button size="sm" onClick={() => tick(true)} disabled={busy !== null} data-testid="harness-advance" title="Treat the reminder / no-response windows as elapsed">{busy === "force" ? <Spinner /> : <Icon name="clock" size={14} />} Advance time</Button>
             </div>
-            <p className="text-[12px] text-mute">Silence rule: one reminder after {run.timers.reminderAfterMinutes} min, then NO RESPONSE after another {run.timers.noResponseAfterMinutes} min. “Advance time” fast-forwards one step.</p>
+            <p className="text-[13px] text-mute">Silence rule: one reminder after {run.timers.reminderAfterMinutes} min, then NO RESPONSE after another {run.timers.noResponseAfterMinutes} min. “Advance time” fast-forwards one step.</p>
           </>
         )}
       </div>
@@ -352,17 +361,17 @@ function SummaryCard({ run, notify }: { run: RunDetailDTO | null; notify: Notify
       <div className="flex flex-1 flex-col gap-3 px-6 pb-6 pt-3">
         <p className="text-[13.5px] leading-relaxed text-ink-2">When every creator is confirmed or clearly accounted for, the manager gets <strong className="text-ink">one</strong> email with this exact text.</p>
         <div className="receipt my-3 px-5 py-5">
-          <p className="mb-2 text-[11px] uppercase tracking-[0.12em] text-mute">Subject: Creator outreach summary</p>
+          <p className="mb-2 text-[12px] uppercase tracking-[0.12em] text-mute">Subject: Creator outreach summary</p>
           {run && ready ? (
-            <pre data-testid="summary-text" className="overflow-x-auto font-mono text-[12.5px] leading-6 text-ink thin-scroll">{run.summary.text}</pre>
+            <pre data-testid="summary-text" className="overflow-x-auto font-mono text-[13px] leading-6 text-ink thin-scroll">{run.summary.text}</pre>
           ) : run ? (
-            <pre className="overflow-x-auto font-mono text-[12.5px] leading-6 text-mute/70 thin-scroll" data-testid="summary-pending">{run.invitations.map((i) => `${i.inviteId} | ${isFinalStatus(i.status) ? i.status : "…"} | ${i.status === "CONFIRMED" && i.finalFee !== null ? i.finalFee : "-"}`).join("\n")}</pre>
+            <pre className="overflow-x-auto font-mono text-[13px] leading-6 text-mute/70 thin-scroll" data-testid="summary-pending">{run.invitations.map((i) => `${i.inviteId} | ${isFinalStatus(i.status) ? i.status : "…"} | ${i.status === "CONFIRMED" && i.finalFee !== null ? i.finalFee : "-"}`).join("\n")}</pre>
           ) : (
-            <pre className="font-mono text-[12.5px] leading-6 text-mute/60">{"INV-001 | CONFIRMED | 12000\nINV-002 | DECLINED | -\nINV-003 | NO_RESPONSE | -\nINV-004 | ESCALATED | -"}</pre>
+            <pre className="font-mono text-[13px] leading-6 text-mute/60">{"INV-001 | CONFIRMED | 12000\nINV-002 | DECLINED | -\nINV-003 | NO_RESPONSE | -\nINV-004 | ESCALATED | -"}</pre>
           )}
         </div>
-        {run && ready && run.summary.sentTo.length > 0 && <p className="text-[12.5px] text-mute">Sent to {run.summary.sentTo.join(", ")}{run.mode === "sandbox" ? " (recorded in sandbox)" : ""}.</p>}
-        {run && !ready && <p className="text-[12.5px] text-mute">Waiting on {open} invitation{open === 1 ? "" : "s"}: nobody gets chased more than the rules allow.</p>}
+        {run && ready && run.summary.sentTo.length > 0 && <p className="text-[13px] text-mute">Sent to {run.summary.sentTo.join(", ")}{run.mode === "sandbox" ? " (recorded in sandbox)" : ""}.</p>}
+        {run && !ready && <p className="text-[13px] text-mute">Waiting on {open} invitation{open === 1 ? "" : "s"}: nobody gets chased more than the rules allow.</p>}
         <div className="mt-auto flex gap-2">
           <Button size="sm" disabled={!ready} onClick={async () => notify((await copyText(run!.summary.text)) ? "Summary copied." : "Couldn't copy: select the text manually.", "ok")} data-testid="copy-summary"><Icon name="copy" size={14} /> Copy</Button>
           <Button size="sm" disabled={!ready} onClick={() => downloadText("creator-outreach-summary.txt", run!.summary.text + "\n")} data-testid="download-summary"><Icon name="download" size={14} /> Download .txt</Button>
@@ -386,26 +395,26 @@ function Mailbox({ run }: { run: RunDetailDTO | null }) {
   return (
     <Card className="flex h-full flex-col">
       <CardHeader eyebrow="Audit trail" title="Every email" right={
-        <div className="seg inline-flex rounded-full p-0.5 text-[12.5px]">
+        <div className="seg inline-flex rounded-full p-0.5 text-[13px]">
           {(["all", "creators", "manager"] as const).map((t) => <button key={t} type="button" onClick={() => setTab(t)} className={`rounded-full px-3 py-1 font-medium capitalize ${tab === t ? "seg-on" : "text-ink-2 hover:bg-sage-50"}`}>{t === "manager" ? "Manager" : t}</button>)}
         </div>
       } />
       <div className="flex-1 px-6 pb-6 pt-3">
         {msgs.length === 0 ? (
-          <div className="rounded-2xl border border-dashed border-line-strong bg-linen/40 px-4 py-8 text-center text-[13.5px] text-mute">Emails sent and received will be listed here, with subject lines starting <code className="rounded bg-linen px-1.5 font-mono text-[12px]">[INV-001]</code>.</div>
+          <div className="rounded-2xl border border-dashed border-line-strong bg-linen/40 px-4 py-8 text-center text-[13.5px] text-mute">Emails sent and received will be listed here, with subject lines starting <code className="rounded bg-linen px-1.5 font-mono text-[13px]">[INV-001]</code>.</div>
         ) : (
           <ul className="flex max-h-[420px] flex-col overflow-auto thin-scroll" data-testid="mailbox">
             {msgs.map((m) => (
               <li key={m.id} className="border-t border-line first:border-t-0">
                 <button type="button" onClick={() => setOpen(open === m.id ? null : m.id)} className="flex w-full items-start gap-3 py-2.5 text-left">
-                  <span className={`mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full text-[11px] ${m.direction === "inbound" ? "bg-[#e6edf4] text-dusk" : m.kind === "SUMMARY" || m.kind === "ESCALATION" ? "bg-[#fbebd6] text-amber" : "bg-sage-50 text-sage-700"}`}>{m.direction === "inbound" ? "↙" : "↗"}</span>
+                  <span className={`mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full text-[12px] ${m.direction === "inbound" ? "bg-[#e6edf4] text-dusk" : m.kind === "SUMMARY" || m.kind === "ESCALATION" ? "bg-[#fbebd6] text-amber" : "bg-sage-50 text-sage-700"}`}>{m.direction === "inbound" ? "↙" : "↗"}</span>
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-[13.5px] font-medium text-ink">{m.subject}</span>
-                    <span className="block truncate text-[12px] text-mute">{m.direction === "inbound" ? `from ${m.fromEmail}` : `to ${m.toEmail}`} · {m.kind.toLowerCase().replace("_", " ")} · {m.delivery}</span>
+                    <span className="block truncate text-[13px] text-mute">{m.direction === "inbound" ? `from ${m.fromEmail}` : `to ${m.toEmail}`} · {m.kind.toLowerCase().replace("_", " ")} · {m.delivery}</span>
                   </span>
-                  <span className="shrink-0 text-[11.5px] text-mute">{timeAgo(m.createdAt)}</span>
+                  <span className="shrink-0 text-[12.5px] text-mute">{timeAgo(m.createdAt)}</span>
                 </button>
-                {open === m.id && <pre className="mb-3 ml-9 whitespace-pre-wrap rounded-xl bg-linen/60 p-3 font-sans text-[12.5px] leading-relaxed text-ink-2">{m.body}</pre>}
+                {open === m.id && <pre className="mb-3 ml-9 whitespace-pre-wrap rounded-xl bg-linen/60 p-3 font-sans text-[13px] leading-relaxed text-ink-2">{m.body}</pre>}
               </li>
             ))}
           </ul>

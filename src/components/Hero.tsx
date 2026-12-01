@@ -12,15 +12,16 @@ import { Icon } from "./ui";
 export interface HeroProps {
   onSample: () => void;
   onTour: () => void;
+  onInvalid?: () => void;
   progress: { label: string; done?: boolean; current?: boolean }[];
 }
 
-export function Hero({ onSample, onTour, progress }: HeroProps) {
+export function Hero({ onSample, onTour, onInvalid, progress }: HeroProps) {
   return (
     <section className="relative pb-6 pt-4 sm:pt-6">
-      <div className="grain relative overflow-hidden rounded-[40px] bg-gradient-to-br from-[#cbb9f5] via-[#d8caf9] to-[#ece2fc] px-6 py-12 shadow-[0_40px_90px_-50px_rgba(90,63,181,.7)] sm:px-12 sm:py-16 lg:py-20">
+      <div className="grain relative overflow-hidden rounded-[40px] bg-gradient-to-br from-[#cbb9f5] via-[#d8caf9] to-[#ece2fc] px-5 py-9 shadow-[0_40px_90px_-50px_rgba(90,63,181,.7)] sm:px-12 sm:py-16 lg:py-20">
         {/* product swatches swiped across the base of the panel */}
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[170px] overflow-hidden" aria-hidden="true">
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 hidden h-[170px] overflow-hidden sm:block" aria-hidden="true">
           <Swoosh tone="cream" rotate={-3} style={{ position: "absolute", left: "-6%", bottom: 44, width: "64%", height: 104 }} />
           <Swoosh tone="rose" flip rotate={2} style={{ position: "absolute", left: "24%", bottom: -10, width: "56%", height: 96 }} />
           <Swoosh tone="peach" rotate={-1} style={{ position: "absolute", left: "-4%", bottom: -18, width: "40%", height: 84 }} />
@@ -30,23 +31,22 @@ export function Hero({ onSample, onTour, progress }: HeroProps) {
         <div className="pointer-events-none absolute inset-y-0 right-0 hidden w-[52%] lg:block" aria-hidden="true">
           <Botanical kind="eucalyptus" tone="sage" className="absolute -bottom-8 right-[26%] h-[70%] rotate-[-8deg]" />
           <Botanical kind="lavender" tone="lavender" className="absolute -bottom-6 right-[8%] h-[78%] rotate-[7deg]" />
-          <Droplet size={30} tone="lavender" className="float absolute left-[12%] top-[16%]" />
         </div>
 
         <div className="relative grid items-center gap-10 lg:grid-cols-[1.05fr_0.95fr]">
           <div className="rise">
-            <p className="mb-5 inline-flex items-center gap-2 rounded-full bg-white/55 px-3.5 py-1.5 text-[11.5px] font-semibold uppercase tracking-[0.16em] text-sage-900 backdrop-blur">
+            <p className="mb-5 inline-flex items-center gap-2 rounded-full bg-white/55 px-3.5 py-1.5 text-[12.5px] font-semibold uppercase tracking-[0.16em] text-sage-900 backdrop-blur">
               <Icon name="sparkle" size={12} /> creator collaborations · glowleaf skincare
             </p>
-            <h1 className="font-display text-[42px] lowercase leading-[1.04] text-[#2a1d55] sm:text-[58px]">
+            <h1 className="font-display text-[36px] lowercase leading-[1.06] text-[#2a1d55] sm:text-[58px]">
               lock every creator
               <br />
               deal <span className="script text-[#6a49c7]">in a day.</span>
             </h1>
-            <p className="mt-5 max-w-[34rem] text-[16.5px] leading-relaxed text-[#463a6b]">
+            <p className="mt-4 max-w-[34rem] text-[15.5px] leading-relaxed text-[#463a6b] sm:mt-5 sm:text-[16.5px]">
               Upload the roster once. Glowleaf invites each creator, negotiates within the fees you&apos;ve approved, hands you what needs a human, and sends one clear summary when everyone is confirmed or accounted for.
             </p>
-            <div className="mt-8 flex flex-wrap gap-3">
+            <div className="mt-6 flex flex-wrap gap-3 sm:mt-8">
               <button type="button" onClick={onSample} data-testid="hero-sample" className="btn-lg inline-flex items-center gap-2 rounded-full btn-purple font-medium transition hover:-translate-y-0.5 active:scale-[0.98]">
                 <Icon name="play" size={13} /> Try the sample roster
               </button>
@@ -54,11 +54,19 @@ export function Hero({ onSample, onTour, progress }: HeroProps) {
                 <Icon name="help" size={15} /> Take a tour
               </button>
             </div>
+            {onInvalid && (
+              <button type="button" onClick={onInvalid} data-testid="hero-invalid" className="mt-4 text-[13.5px] font-medium text-[#4b3f73] underline decoration-[#4b3f73]/40 underline-offset-4 hover:decoration-[#4b3f73]">
+                or see what happens with a bad file →
+              </button>
+            )}
 
-            <ol className="mt-9 flex flex-wrap items-center gap-x-1 gap-y-2" aria-label="Progress">
+            {progress.length > 0 && (
+            <>
+            <p className="mt-8 text-[12.5px] font-semibold uppercase tracking-[0.14em] text-[#4b3f73]">Your latest run</p>
+            <ol className="mt-2 flex flex-wrap items-center gap-x-1 gap-y-2" aria-label="Your run">
               {progress.map((p, i) => (
                 <li key={p.label} className="flex items-center gap-1">
-                  <span className={`inline-flex items-center gap-2 rounded-full px-3 py-1 text-[12.5px] font-medium transition ${p.done ? "bg-ink text-cream" : p.current ? "bg-white text-[#4f6f8f] ring-1 ring-[#cddbe8]" : "bg-white/45 text-[#4b3f73]"}`}>
+                  <span className={`inline-flex items-center gap-2 rounded-full px-3 py-1 text-[13px] font-medium transition ${p.done ? "bg-ink text-cream" : p.current ? "bg-white text-[#4f6f8f] ring-1 ring-[#cddbe8]" : "bg-white/45 text-[#4b3f73]"}`}>
                     <span className={`grid h-4 w-4 place-items-center rounded-full text-[10px] ${p.done ? "bg-white/20" : "bg-white/70"}`}>{p.done ? <Icon name="check" size={10} /> : i + 1}</span>
                     {p.label}
                   </span>
@@ -66,20 +74,22 @@ export function Hero({ onSample, onTour, progress }: HeroProps) {
                 </li>
               ))}
             </ol>
+            </>
+            )}
           </div>
 
           <div className="relative mx-auto hidden h-[300px] w-full max-w-[420px] lg:block" aria-hidden="true">
-            <div className="surface float absolute left-[2%] top-[12%] flex items-center gap-3 px-4 py-3">
+            <div className="surface absolute left-[2%] top-[12%] flex items-center gap-3 px-4 py-3">
               <span className="badge badge-CONFIRMED">CONFIRMED</span>
               <span className="font-display text-[20px]">₹12,000</span>
             </div>
-            <div className="surface float absolute left-[22%] top-[46%] flex items-center gap-3 px-4 py-3" style={{ animationDelay: "-2s" }}>
+            <div className="surface absolute left-[22%] top-[46%] flex items-center gap-3 px-4 py-3">
               <span className="badge badge-ESCALATED">ESCALATED</span>
-              <span className="text-[12.5px] text-ink-2">your call</span>
+              <span className="text-[13px] text-ink-2">your call</span>
             </div>
-            <div className="surface float absolute left-[-2%] top-[78%] flex items-center gap-3 px-4 py-3" style={{ animationDelay: "-4s" }}>
+            <div className="surface absolute left-[-2%] top-[78%] flex items-center gap-3 px-4 py-3">
               <span className="badge badge-NO_RESPONSE">NO RESPONSE</span>
-              <span className="text-[12.5px] text-ink-2">1 reminder sent</span>
+              <span className="text-[13px] text-ink-2">1 reminder sent</span>
             </div>
           </div>
         </div>
@@ -109,7 +119,7 @@ export function HowItWorks() {
               <Botanical kind={m.kind} tone={m.tone} className="h-[118%] translate-y-[28%]" />
             </div>
             <div className="px-5 pb-6 pt-3">
-              <p className="text-[11px] font-semibold tracking-[0.18em] text-sage-600">{m.n}</p>
+              <p className="text-[12px] font-semibold tracking-[0.18em] text-sage-600">{m.n}</p>
               <h3 className="font-display text-[21px] lowercase leading-tight">{m.title}</h3>
               <p className="mt-1.5 text-[13.5px] leading-relaxed text-ink-2">{m.body}</p>
             </div>
