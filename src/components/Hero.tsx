@@ -1,10 +1,11 @@
 "use client";
 
-// Landing sections: the lavender hero with a twisting ribbon of lines, the four-move "how it works" row,
-// and the warm "ask Glowleaf" band. Line art and gentle patterns replace the earlier blob illustrations.
+// Landing sections in a skincare spirit: a lavender hero with botanical sprigs and dew drops over a soft paper grain,
+// a four-step row illustrated with pressed-botanical sketches, and a warm "ask Glowleaf" band.
 
 import { OPEN_ASSISTANT_EVENT } from "./Assistant";
-import { RibbonDivider, TwistRibbon, WavePattern } from "./Lines";
+import { Botanical, Droplet, LeafDivider } from "./Botanicals";
+import type { BotanicalKind, Tone } from "./Botanicals";
 import { Icon } from "./ui";
 
 export interface HeroProps {
@@ -16,9 +17,16 @@ export interface HeroProps {
 export function Hero({ onSample, onTour, progress }: HeroProps) {
   return (
     <section className="relative pb-6 pt-4 sm:pt-6">
-      <div className="relative overflow-hidden rounded-[40px] bg-gradient-to-br from-[#cbb9f5] via-[#d6c8f9] to-[#e8dcfc] px-6 py-12 shadow-[0_40px_90px_-50px_rgba(90,63,181,.7)] sm:px-12 sm:py-16 lg:py-20">
-        <WavePattern className="pointer-events-none absolute inset-0 h-full w-full" stroke="#ffffff" opacity={0.28} />
-        <TwistRibbon width={900} height={340} lines={30} turns={1.3} phase={0.4} colors={["#ffffff", "#8f6fe6", "#f4b6d2"]} className="pointer-events-none absolute -right-24 bottom-[-40px] hidden h-[360px] w-[900px] opacity-90 lg:block" />
+      <div className="grain relative overflow-hidden rounded-[40px] bg-gradient-to-br from-[#cbb9f5] via-[#d8caf9] to-[#ece2fc] px-6 py-12 shadow-[0_40px_90px_-50px_rgba(90,63,181,.7)] sm:px-12 sm:py-16 lg:py-20">
+        {/* botanicals frame the right side on desktop */}
+        <div className="pointer-events-none absolute inset-y-0 right-0 hidden w-[52%] lg:block" aria-hidden="true">
+          <Botanical kind="eucalyptus" tone="sage" className="absolute -bottom-6 right-[30%] h-[88%] rotate-[-8deg]" />
+          <Botanical kind="lavender" tone="lavender" className="absolute -bottom-4 right-[8%] h-[96%] rotate-[7deg]" />
+          <Botanical kind="fern" tone="sage" outline className="absolute -bottom-4 right-[-3%] h-[70%] rotate-[18deg] opacity-80" />
+          <Droplet size={30} tone="lavender" className="float absolute left-[12%] top-[16%]" />
+          <Droplet size={20} tone="rose" className="float absolute left-[44%] top-[7%]" />
+          <Droplet size={24} tone="sage" className="float absolute right-[40%] top-[56%]" />
+        </div>
 
         <div className="relative grid items-center gap-10 lg:grid-cols-[1.05fr_0.95fr]">
           <div className="rise">
@@ -53,16 +61,16 @@ export function Hero({ onSample, onTour, progress }: HeroProps) {
             </ol>
           </div>
 
-          <div className="relative mx-auto hidden h-[300px] w-full max-w-[460px] lg:block" aria-hidden="true">
-            <div className="surface float absolute left-[6%] top-[14%] flex items-center gap-3 px-4 py-3">
+          <div className="relative mx-auto hidden h-[300px] w-full max-w-[420px] lg:block" aria-hidden="true">
+            <div className="surface float absolute left-[2%] top-[12%] flex items-center gap-3 px-4 py-3">
               <span className="badge badge-CONFIRMED">CONFIRMED</span>
               <span className="font-display text-[20px]">₹12,000</span>
             </div>
-            <div className="surface float absolute left-[26%] top-[46%] flex items-center gap-3 px-4 py-3" style={{ animationDelay: "-2s" }}>
+            <div className="surface float absolute left-[22%] top-[46%] flex items-center gap-3 px-4 py-3" style={{ animationDelay: "-2s" }}>
               <span className="badge badge-ESCALATED">ESCALATED</span>
               <span className="text-[12.5px] text-ink-2">your call</span>
             </div>
-            <div className="surface float absolute left-[2%] top-[76%] flex items-center gap-3 px-4 py-3" style={{ animationDelay: "-4s" }}>
+            <div className="surface float absolute left-[-2%] top-[78%] flex items-center gap-3 px-4 py-3" style={{ animationDelay: "-4s" }}>
               <span className="badge badge-NO_RESPONSE">NO RESPONSE</span>
               <span className="text-[12.5px] text-ink-2">1 reminder sent</span>
             </div>
@@ -73,11 +81,11 @@ export function Hero({ onSample, onTour, progress }: HeroProps) {
   );
 }
 
-const MOVES: { n: string; title: string; body: string; colors: [string, string]; turns: number; phase: number }[] = [
-  { n: "01", title: "upload the roster", body: "One Excel file. Anything wrong stops everything with a clear list, and nothing is sent.", colors: ["#c7b6f3", "#6d4bcb"], turns: 1.4, phase: 0 },
-  { n: "02", title: "creators get offers", body: "Each gets their standard fee, from your own Gmail, with [INV-xxx] in the subject.", colors: ["#9fe3d3", "#2fa893"], turns: 1.8, phase: 1.1 },
-  { n: "03", title: "rules do the haggling", body: "Agree up to the max, counter once above it, ask once, remind once. Never beyond.", colors: ["#f6cfa6", "#d98a3d"], turns: 1.2, phase: 2.2 },
-  { n: "04", title: "one summary, done", body: "Exclusivity or ad-rights asks come to you. Everyone else is in a single email.", colors: ["#f5b9d2", "#c04f86"], turns: 2, phase: 3.3 },
+const MOVES: { n: string; title: string; body: string; kind: BotanicalKind; tone: Tone; tint: string }[] = [
+  { n: "01", title: "upload the roster", body: "One Excel file. Anything wrong stops everything with a clear list, and nothing is sent.", kind: "lavender", tone: "lavender", tint: "from-[#efe8fd] to-[#faf6ff]" },
+  { n: "02", title: "creators get offers", body: "Each gets their standard fee, from your own Gmail, with [INV-xxx] in the subject.", kind: "eucalyptus", tone: "sage", tint: "from-[#e4f1e7] to-[#f7fbf7]" },
+  { n: "03", title: "rules do the haggling", body: "Agree up to the max, counter once above it, ask once, remind once. Never beyond.", kind: "olive", tone: "peach", tint: "from-[#fdf0dd] to-[#fffaf2]" },
+  { n: "04", title: "one summary, done", body: "Exclusivity or ad-rights asks come to you. Everyone else is in a single email.", kind: "fern", tone: "rose", tint: "from-[#fbe6ef] to-[#fff7fa]" },
 ];
 
 export function HowItWorks() {
@@ -90,11 +98,11 @@ export function HowItWorks() {
       <ol className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {MOVES.map((m) => (
           <li key={m.n} className="surface lift overflow-hidden">
-            <div className="relative h-[130px] bg-gradient-to-b from-white/50 to-transparent">
-              <WavePattern className="absolute inset-0 h-full w-full" stroke={m.colors[0]} opacity={0.35} />
-              <TwistRibbon width={320} height={130} lines={18} turns={m.turns} phase={m.phase} colors={m.colors} className="absolute inset-0 h-full w-full" />
+            <div className={`grain relative flex h-[168px] items-end justify-center overflow-hidden bg-gradient-to-b ${m.tint}`}>
+              <Botanical kind={m.kind} tone={m.tone} className="h-[150%] translate-y-[22%]" />
+              <Droplet size={16} tone={m.tone} className="absolute left-[16%] top-[22%] opacity-90" />
             </div>
-            <div className="px-5 pb-6 pt-2">
+            <div className="px-5 pb-6 pt-3">
               <p className="text-[11px] font-semibold tracking-[0.18em] text-sage-600">{m.n}</p>
               <h3 className="font-display text-[21px] lowercase leading-tight">{m.title}</h3>
               <p className="mt-1.5 text-[13.5px] leading-relaxed text-ink-2">{m.body}</p>
@@ -108,10 +116,13 @@ export function HowItWorks() {
 
 export function AskBand() {
   return (
-    <section className="relative mt-10 overflow-hidden rounded-[40px] bg-gradient-to-br from-[#f7eedb] to-[#efe2c8] px-7 py-12 sm:px-14" aria-label="Ask the assistant">
-      <WavePattern className="pointer-events-none absolute inset-0 h-full w-full" stroke="#d9b98a" opacity={0.3} />
-      <TwistRibbon width={640} height={260} lines={26} turns={1.5} phase={1.6} colors={["#f6cfa6", "#c9a0f0", "#8f6fe6"]} className="pointer-events-none absolute -right-32 top-1/2 hidden h-[260px] w-[640px] -translate-y-1/2 md:block" />
-      <div className="relative grid items-center gap-8 md:grid-cols-[1.2fr_1fr]">
+    <section className="grain relative mt-10 overflow-hidden rounded-[40px] bg-gradient-to-br from-[#f7eedb] to-[#efe2c8] px-7 py-12 sm:px-14" aria-label="Ask the assistant">
+      <div className="pointer-events-none absolute inset-y-0 right-0 hidden w-[42%] md:block" aria-hidden="true">
+        <Botanical kind="olive" tone="sage" className="absolute -bottom-6 right-[24%] h-[110%] rotate-[-10deg]" />
+        <Botanical kind="lavender" tone="lavender" className="absolute -bottom-4 right-[4%] h-[100%] rotate-[8deg]" />
+        <Droplet size={22} tone="lavender" className="float absolute left-[8%] top-[20%]" />
+      </div>
+      <div className="relative grid items-center gap-8 md:grid-cols-[1.4fr_1fr]">
         <div>
           <h2 className="font-display text-[34px] lowercase leading-[1.05] sm:text-[44px]">not sure how a creator reply <span className="script text-sage-700">will be handled?</span></h2>
           <p className="mt-3 max-w-md text-[15px] leading-relaxed text-ink-2">Ask the Glowleaf assistant about the fee rules, why an invitation was escalated, or what to do next. It can explain everything. It just can&apos;t send emails or change fees.</p>
@@ -125,5 +136,5 @@ export function AskBand() {
 }
 
 export function SectionRibbon() {
-  return <RibbonDivider className="my-6 opacity-80" />;
+  return <LeafDivider className="my-8" />;
 }
