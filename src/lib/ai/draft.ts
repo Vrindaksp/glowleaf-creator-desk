@@ -3,7 +3,7 @@
 import { z } from "zod";
 import { formatINR } from "../format";
 import { geminiJson } from "./gemini";
-import { validateDraft } from "./guards";
+import { paragraphize, validateDraft } from "./guards";
 import type { DraftAction, DraftContext } from "./templates";
 import { SIGN_OFF, prettyDate, templateBody } from "./templates";
 
@@ -64,7 +64,7 @@ export async function draftEmail(ctx: DraftContext): Promise<DraftResult> {
     const { body } = ResponseSchema.parse(raw);
     const verdict = validateDraft(ctx, body);
     if (!verdict.ok) return fallback(`Gemini draft rejected by guardrails (${verdict.reason}); used template.`);
-    return { body: verdict.body, source: "gemini" };
+    return { body: paragraphize(verdict.body), source: "gemini" };
   } catch (e) {
     const msg = e instanceof Error ? e.message : String(e);
     return fallback(msg.includes("GEMINI_API_KEY") ? "Gemini not configured; used template." : `Gemini unavailable (${msg.slice(0, 100)}); used template.`);

@@ -214,3 +214,20 @@ describe("reserved domains", () => {
   it.each(["a@example.com", "a@example.org", "a@foo.test", "a@x.invalid", "a@Example.NET"])("%s is reserved", (e) => expect(isReservedDomain(e)).toBe(true));
   it.each(["a@gmail.com", "a@glowleaf.in", "a@examples.com"])("%s is real", (e) => expect(isReservedDomain(e)).toBe(false));
 });
+
+describe("paragraphize (readable Gemini drafts)", () => {
+  it("splits a one-line draft into greeting, short paragraphs and a sign-off", async () => {
+    const { paragraphize } = await import("@/lib/ai/guards");
+    const flat = "Hi Semaltika, We have been following your content. We would love to work with you. We would like to offer a fee of ₹10,000. Please reply with a clear yes. Warm regards, Glowleaf Creator Partnerships";
+    const out = paragraphize(flat);
+    expect(out.split("\n\n")[0]).toBe("Hi Semaltika,");
+    expect(out.endsWith("Warm regards,\nGlowleaf Creator Partnerships")).toBe(true);
+    expect(out).toContain("₹10,000");
+    expect(out.split("\n\n").length).toBeGreaterThanOrEqual(4);
+  });
+  it("leaves already-paragraphed text alone", async () => {
+    const { paragraphize } = await import("@/lib/ai/guards");
+    const ok = "Hi Riya,\n\nHello there.\n\nWarm regards,\nGlowleaf Creator Partnerships";
+    expect(paragraphize(ok)).toBe(ok);
+  });
+});

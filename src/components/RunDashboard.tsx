@@ -9,6 +9,8 @@ import { Button, Card, CardHeader, Chip, Icon, Spinner, StatusBadge } from "./ui
 
 type Notify = (m: string, tone?: "ok" | "warn" | "bad") => void;
 
+const SCENARIO_TONE: Record<string, string> = { Accept: "good", "Ask within max": "good", "Ask above max": "amber", "Wants exclusivity": "lilac", "Wants ad rights": "lilac", Unclear: "dusk", Decline: "rose", "Opt out": "mute" };
+
 const BAR_COLORS: Record<InviteStatus, string> = {
   CONFIRMED: "#55765d",
   DECLINED: "#c98592",
@@ -76,20 +78,11 @@ export function RunDashboard({ run, onUpdate, notify }: { run: RunDetailDTO | nu
               </div>
             </div>
 
-            <div className="-mx-2 overflow-x-auto thin-scroll">
-              <table className="w-full min-w-[640px] text-left text-[13.5px]" data-testid="invitations-table">
-                <thead>
-                  <tr className="text-[11px] uppercase tracking-[0.1em] text-mute">
-                    <th className="px-2 py-2 font-semibold">Invite</th><th className="px-2 py-2 font-semibold">Creator</th><th className="px-2 py-2 font-semibold">Offer on table</th><th className="px-2 py-2 font-semibold">Status</th><th className="px-2 py-2 text-right font-semibold">Fee</th><th className="w-8" />
-                  </tr>
-                </thead>
-                <tbody>
-                  {run.invitations.map((inv) => (
-                    <InvitationRows key={inv.id} inv={inv} open={open === inv.id} flash={flash.has(inv.id)} onToggle={() => setOpen(open === inv.id ? null : inv.id)} messages={run.messages.filter((m) => m.invitationId === inv.id)} events={run.events.filter((e) => e.invitationId === inv.id)} />
-                  ))}
-                </tbody>
-              </table>
-            </div>
+            <ul className="flex flex-col gap-3" data-testid="invitations-table">
+              {run.invitations.map((inv) => (
+                <InvitationCard key={inv.id} inv={inv} open={open === inv.id} flash={flash.has(inv.id)} onToggle={() => setOpen(open === inv.id ? null : inv.id)} messages={run.messages.filter((m) => m.invitationId === inv.id)} events={run.events.filter((e) => e.invitationId === inv.id)} />
+              ))}
+            </ul>
           </div>
         )}
       </Card>
@@ -109,7 +102,21 @@ export function RunDashboard({ run, onUpdate, notify }: { run: RunDetailDTO | nu
 
 // ---------------------------------------------------------------------------------------------------------------
 
-function InvitationRows({ inv, open, flash, onToggle, messages, events }: { inv: InvitationDTO; open: boolean; flash: boolean; onToggle: () => void; messages: MessageDTO[]; events: { id: number; type: string; detail: string; createdAt: string }[] }) {
+const AVATARS = [
+  "linear-gradient(135deg,#e4d8ff,#b9a3f2)",
+  "linear-gradient(135deg,#d3f3ea,#8fdcca)",
+  "linear-gradient(135deg,#ffe3d6,#f5b9a1)",
+  "linear-gradient(135deg,#fdf0cc,#f2cf86)",
+  "linear-gradient(135deg,#ffd9ec,#f1a6c9)",
+];
+
+function Avatar({ name }: { name: string }) {
+  const initials = name.split(/\s+/).filter(Boolean).slice(0, 2).map((p) => p[0]?.toUpperCase()).join("");
+  const grad = AVATARS[[...name].reduce((a, c) => a + c.charCodeAt(0), 0) % AVATARS.length];
+  return <span className="avatar shrink-0" style={{ background: grad }}>{initials || "·"}</span>;
+}
+
+function InvitationCard({ inv, open, flash, onToggle, messages, events }: { inv: InvitationDTO; open: boolean; flash: boolean; onToggle: () => void; messages: MessageDTO[]; events: { id: number; type: string; detail: string; createdAt: string }[] }) {
   const sub =
     inv.status === "CONFIRMED" ? "Deal agreed"
     : inv.status === "ESCALATED" ? inv.escalationReason ?? "Needs your decision"
@@ -118,49 +125,47 @@ function InvitationRows({ inv, open, flash, onToggle, messages, events }: { inv:
     : inv.status === "PENDING" ? (inv.lastError ? `Send failed: retrying (${inv.lastError.slice(0, 60)})` : "Waiting to send")
     : inv.counterSent ? "Countered at max; awaiting answer" : inv.clarificationSent ? "Clarification asked" : inv.reminderSent ? "Reminder sent" : "Offer sent";
   return (
-    <>
-      <tr className={`cursor-pointer border-t border-line transition hover:bg-sage-50/50 ${flash ? "flash" : ""}`} onClick={onToggle} data-testid="invitation-row" data-invite={inv.inviteId} data-status={inv.status}>
-        <td className="px-2 py-3 align-top font-mono text-[12.5px] text-ink">{inv.inviteId}</td>
-        <td className="px-2 py-3 align-top">
-          <div className="font-medium text-ink">{inv.creatorName}</div>
-          <div className="text-[12px] text-mute">{inv.creatorEmail}</div>
-          <div className="mt-0.5 text-[12px] text-ink-2">{inv.campaign} · {inv.deliverables}</div>
-        </td>
-        <td className="px-2 py-3 align-top">
-          <div className="font-medium">{formatINR(inv.currentOffer)}</div>
-          <div className="text-[11.5px] text-mute">std {formatINR(inv.standardFee)} · max {formatINR(inv.maxFee)}</div>
-        </td>
-        <td className="px-2 py-3 align-top">
+    <li className={`overflow-hidden rounded-3xl border border-white/70 bg-white/55 transition hover:bg-white/75 ${flash ? "flash" : ""}`} data-testid="invitation-row" data-invite={inv.inviteId} data-status={inv.status}>
+      <button type="button" onClick={onToggle} aria-expanded={open} className="flex w-full items-center gap-4 p-4 text-left sm:p-5">
+        <Avatar name={inv.creatorName} />
+        <div className="min-w-0 flex-1">
+          <div className="flex flex-wrap items-center gap-x-2">
+            <span className="font-semibold text-ink">{inv.creatorName}</span>
+            <span className="font-mono text-[11.5px] text-mute">{inv.inviteId}</span>
+          </div>
+          <p className="truncate text-[12.5px] text-mute">{inv.deliverables} · due {inv.postDeadline}</p>
+          <p className="mt-1 text-[12.5px] leading-snug text-ink-2">{sub}</p>
+        </div>
+        <div className="flex shrink-0 flex-col items-end gap-1.5">
           <StatusBadge status={inv.status} />
-          <div className="mt-1 max-w-[220px] text-[11.5px] leading-snug text-mute">{sub}</div>
-        </td>
-        <td className="px-2 py-3 text-right align-top font-semibold text-ink">{inv.finalFee !== null ? formatINR(inv.finalFee) : <span className="text-mute">·</span>}</td>
-        <td className="px-1 py-3 align-top text-mute"><span className={`inline-block transition ${open ? "rotate-90" : ""}`}><Icon name="chevron" size={14} /></span></td>
-      </tr>
+          {inv.finalFee !== null ? (
+            <span className="font-display text-[20px] leading-none text-ink">{formatINR(inv.finalFee)}</span>
+          ) : (
+            <span className="text-[12px] text-mute">offer {formatINR(inv.currentOffer)} · max {formatINR(inv.maxFee)}</span>
+          )}
+        </div>
+        <span className={`text-mute transition ${open ? "rotate-90" : ""}`}><Icon name="chevron" size={14} /></span>
+      </button>
       {open && (
-        <tr className="bg-linen/40">
-          <td colSpan={6} className="px-3 pb-4 pt-1">
-            <div className="grid gap-4 md:grid-cols-5">
-              <div className="flex flex-col gap-2.5 md:col-span-3">
-                {messages.length === 0 && <p className="text-[13px] text-mute">No emails yet.</p>}
-                {messages.map((m) => <MessageBubble key={m.id} m={m} />)}
-              </div>
-              <div className="md:col-span-2">
-                <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-mute">Decision trail</p>
-                <ol className="flex flex-col gap-2 border-l border-line-strong pl-4">
-                  {events.map((e) => (
-                    <li key={e.id} className="relative text-[12.5px] leading-snug text-ink-2">
-                      <i className="absolute -left-[21px] top-1.5 h-2 w-2 rounded-full bg-sage-500" />
-                      <span className="font-semibold text-ink">{e.type.replace(/_/g, " ").toLowerCase()}</span>: {e.detail}
-                    </li>
-                  ))}
-                </ol>
-              </div>
-            </div>
-          </td>
-        </tr>
+        <div className="grid gap-4 border-t border-white/70 bg-white/40 p-4 sm:p-5 md:grid-cols-5">
+          <div className="flex flex-col gap-2.5 md:col-span-3">
+            {messages.length === 0 && <p className="text-[13px] text-mute">No emails yet.</p>}
+            {messages.map((m) => <MessageBubble key={m.id} m={m} />)}
+          </div>
+          <div className="md:col-span-2">
+            <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-mute">Decision trail</p>
+            <ol className="flex flex-col gap-2 border-l border-line-strong pl-4">
+              {events.map((e) => (
+                <li key={e.id} className="relative text-[12.5px] leading-snug text-ink-2">
+                  <i className="absolute -left-[21px] top-1.5 h-2 w-2 rounded-full bg-sage-500" />
+                  <span className="font-semibold text-ink">{e.type.replace(/_/g, " ").toLowerCase()}</span>: {e.detail}
+                </li>
+              ))}
+            </ol>
+          </div>
+        </div>
       )}
-    </>
+    </li>
   );
 }
 
@@ -303,14 +308,14 @@ function ReplyHarness({ run, onUpdate, notify }: { run: RunDetailDTO | null; onU
           <>
             <div className="flex flex-wrap items-center gap-2">
               <label className="text-[12.5px] font-medium text-ink-2" htmlFor="harness-invite">Reply from</label>
-              <select id="harness-invite" data-testid="harness-invite" value={sel?.inviteId ?? ""} onChange={(e) => setInviteId(e.target.value)} className="h-9 rounded-full border border-line-strong bg-paper px-3 text-[13px]">
+              <select id="harness-invite" data-testid="harness-invite" value={sel?.inviteId ?? ""} onChange={(e) => setInviteId(e.target.value)} className="field h-9 rounded-full px-3 text-[13px]">
                 {run.invitations.map((i) => <option key={i.id} value={i.inviteId}>{i.inviteId} · {i.creatorName} · {STATUS_LABEL[i.status].toLowerCase()}</option>)}
               </select>
             </div>
             <div className="flex flex-wrap gap-1.5">
-              {scenarios.map((s) => <button key={s.label} type="button" onClick={() => setText(s.text)} className="rounded-full border border-line-strong bg-paper/80 px-3 py-1 text-[12.5px] hover:bg-sage-50">{s.label}</button>)}
+              {scenarios.map((s) => <button key={s.label} type="button" onClick={() => setText(s.text)} className={`scenario scenario-${SCENARIO_TONE[s.label] ?? "mute"}`}>{s.label}</button>)}
             </div>
-            <textarea data-testid="harness-text" value={text} onChange={(e) => setText(e.target.value)} rows={3} placeholder="Type the creator's reply in their own words…" className="w-full resize-y rounded-2xl border border-line-strong bg-paper px-4 py-3 text-[14px] leading-relaxed" />
+            <textarea data-testid="harness-text" value={text} onChange={(e) => setText(e.target.value)} rows={3} placeholder="Type the creator's reply in their own words…" className="field w-full resize-y rounded-2xl px-4 py-3 text-[14px] leading-relaxed" />
             <div className="flex flex-wrap items-center gap-2">
               <Button variant="primary" onClick={sendReply} disabled={disabled || busy !== null || !text.trim()} data-testid="harness-send">{busy === "send" ? <><Spinner /> Processing…</> : <><Icon name="send" size={15} /> Send as creator</>}</Button>
               <span className="ml-auto" />
@@ -335,7 +340,7 @@ function SummaryCard({ run, notify }: { run: RunDetailDTO | null; notify: Notify
       <CardHeader eyebrow="Step 5 · The answer" title="Creator outreach summary" right={ready && run?.status === "COMPLETED" ? <Chip tone="good"><Icon name="check" size={12} /> Emailed once</Chip> : <Chip>{run ? `${open} open` : "Waiting"}</Chip>} />
       <div className="flex flex-1 flex-col gap-3 px-6 pb-6 pt-3">
         <p className="text-[13.5px] leading-relaxed text-ink-2">When every creator is confirmed or clearly accounted for, the manager gets <strong className="text-ink">one</strong> email with this exact text.</p>
-        <div className="rounded-2xl border border-line bg-[#fffdf9] p-4 shadow-inner">
+        <div className="receipt my-3 px-5 py-5">
           <p className="mb-2 text-[11px] uppercase tracking-[0.12em] text-mute">Subject: Creator outreach summary</p>
           {run && ready ? (
             <pre data-testid="summary-text" className="overflow-x-auto font-mono text-[12.5px] leading-6 text-ink thin-scroll">{run.summary.text}</pre>
@@ -370,8 +375,8 @@ function Mailbox({ run }: { run: RunDetailDTO | null }) {
   return (
     <Card className="flex h-full flex-col">
       <CardHeader eyebrow="Audit trail" title="Every email" right={
-        <div className="inline-flex rounded-full border border-line-strong bg-paper p-0.5 text-[12.5px]">
-          {(["all", "creators", "manager"] as const).map((t) => <button key={t} type="button" onClick={() => setTab(t)} className={`rounded-full px-3 py-1 font-medium capitalize ${tab === t ? "bg-sage-700 text-cream" : "text-ink-2 hover:bg-sage-50"}`}>{t === "manager" ? "Manager" : t}</button>)}
+        <div className="seg inline-flex rounded-full p-0.5 text-[12.5px]">
+          {(["all", "creators", "manager"] as const).map((t) => <button key={t} type="button" onClick={() => setTab(t)} className={`rounded-full px-3 py-1 font-medium capitalize ${tab === t ? "seg-on" : "text-ink-2 hover:bg-sage-50"}`}>{t === "manager" ? "Manager" : t}</button>)}
         </div>
       } />
       <div className="flex-1 px-6 pb-6 pt-3">

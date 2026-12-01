@@ -197,10 +197,10 @@ export function UploadCard({ status, onRunCreated, notify }: { status: StatusDTO
             </div>
 
             <div className="mt-4 flex flex-wrap items-center gap-3">
-              <div role="radiogroup" aria-label="Delivery mode" className="inline-flex rounded-full border border-line-strong bg-paper p-0.5 text-[13px]" data-testid="mode-toggle">
+              <div role="radiogroup" aria-label="Delivery mode" className="seg inline-flex rounded-full p-0.5 text-[13px]" data-testid="mode-toggle">
                 {(["live", "sandbox"] as const).map((m) => (
                   <button key={m} type="button" role="radio" aria-checked={mode === m} disabled={m === "live" && !connected} onClick={() => setModeChoice(m)} title={m === "live" && !connected ? "Connect Gmail first" : undefined}
-                    className={`rounded-full px-3.5 py-1.5 font-medium transition disabled:cursor-not-allowed disabled:opacity-40 ${mode === m ? "bg-sage-700 text-cream" : "text-ink-2 hover:bg-sage-50"}`}>
+                    className={`rounded-full px-3.5 py-1.5 font-medium transition disabled:cursor-not-allowed disabled:opacity-40 ${mode === m ? "seg-on" : "text-ink-2 hover:bg-sage-50"}`}>
                     {m === "live" ? "Live · Gmail" : "Sandbox"}
                   </button>
                 ))}

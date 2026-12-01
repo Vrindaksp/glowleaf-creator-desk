@@ -3,8 +3,10 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { api, save, store, timeAgo } from "@/lib/client";
 import type { RunDTO, RunDetailDTO, StatusDTO } from "@/lib/types";
+import { Assistant } from "./Assistant";
 import { ConnectCard } from "./ConnectCard";
 import { FlowPanel } from "./FlowPanel";
+import { AskBand, Hero, HowItWorks } from "./Hero";
 import { RunDashboard } from "./RunDashboard";
 import { Tour } from "./Tour";
 import type { TourStep } from "./Tour";
@@ -136,6 +138,11 @@ export function App() {
     setTourOpen(true);
   }
 
+  function loadSampleFromHero() {
+    document.getElementById("upload")?.scrollIntoView({ behavior: "smooth", block: "center" });
+    setTimeout(() => document.querySelector<HTMLButtonElement>("[data-testid=load-sample]")?.click(), 500);
+  }
+
   function dismissIntro() {
     setIntroVisible(false);
     save(INTRO_KEY, true);
@@ -150,6 +157,7 @@ export function App() {
     { selector: "[data-tour=escalations]", title: "Edge case: when it's your call", body: "If a creator asks for exclusivity or ad-usage rights the brief doesn't cover, the system neither agrees nor refuses. You get a separate email titled ESCALATION [INV-xxx], and it waits in this queue." },
     { selector: "[data-tour=harness]", title: "4 · Process replies", body: "Real replies are picked up from Gmail automatically. To test, write a creator's reply here (accept, ask too much, exclusivity, opt-out…) and use “Advance time” to trigger reminders and NO RESPONSE. It runs the exact same pipeline." },
     { selector: "[data-tour=flow]", title: "The whole flow, at a glance", body: "Toggle “Flow” anytime to see who does what, from trigger to output: code decides, Gemini only reads and writes, and a human reviews every escalation.", before: () => { setFlowOpen(true); } },
+    { selector: "[data-tour=assistant]", title: "Ask Glowleaf anytime", body: "Stuck on a status or a rule? The assistant explains how the negotiation works and what is happening in your open run. It is read-only: it can't send emails or change fees." },
     { selector: "[data-tour=summary]", title: "5 · One summary, then done", body: "When every invitation is settled, the manager receives one email, “Creator outreach summary”, with one line per invitation. Copy or download it here." },
     { title: "You're set", body: "Take the tour again anytime from the header. Tip: start in Sandbox, try each reply scenario, then connect Gmail and run it live." },
   ];
@@ -189,38 +197,7 @@ export function App() {
       </header>
 
       <main className="mx-auto max-w-[1160px] px-4 sm:px-6">
-        {/* Hero */}
-        <section className="relative grid items-center gap-8 pb-8 pt-12 md:grid-cols-[1.25fr_1fr] md:pt-16">
-          <div className="rise">
-            <p className="mb-3 text-[11.5px] font-semibold uppercase tracking-[0.2em] text-sage-600">Creator collaborations · Glowleaf Skincare</p>
-            <h1 className="font-display text-[40px] leading-[1.06] text-ink sm:text-[54px]">Lock every creator deal <em className="text-sage-600">in a day</em>.</h1>
-            <p className="mt-4 max-w-xl text-[16.5px] leading-relaxed text-ink-2">Upload the roster once. Glowleaf invites each creator, negotiates within the fees you&apos;ve approved, escalates what needs you, and sends one clear summary when everyone is confirmed or accounted for.</p>
-            <ol className="mt-6 flex flex-wrap gap-x-1 gap-y-2" aria-label="Progress">
-              {progress.map((p, i) => (
-                <li key={p.label} className="flex items-center gap-1">
-                  <span className={`inline-flex items-center gap-2 rounded-full border px-3 py-1 text-[12.5px] font-medium transition ${p.done ? "border-sage-300 bg-sage-50 text-sage-700" : p.current ? "border-[#cddbe8] bg-[#e6edf4] text-dusk" : "border-line bg-paper/60 text-mute"}`}>
-                    <span className={`grid h-4 w-4 place-items-center rounded-full text-[10px] ${p.done ? "bg-sage-600 text-cream" : p.current ? "bg-dusk text-white" : "bg-linen text-mute"}`}>{p.done ? <Icon name="check" size={10} /> : i + 1}</span>
-                    {p.label}
-                  </span>
-                  {i < progress.length - 1 && <span className="text-line-strong">—</span>}
-                </li>
-              ))}
-            </ol>
-          </div>
-          {/* Layered, softly floating status cards: a nod to depth without noise */}
-          <div className="relative mx-auto hidden h-[290px] w-full max-w-[380px] md:block" aria-hidden="true" style={{ perspective: 1100 }}>
-            {[
-              { id: "INV-001", s: "CONFIRMED", t: "₹12,000", top: 8, left: 40, r: "-3deg", d: "0s" },
-              { id: "INV-004", s: "ESCALATED", t: "Needs you", top: 104, left: 0, r: "2deg", d: "-2s" },
-              { id: "INV-003", s: "NO_RESPONSE", t: "Reminded once", top: 196, left: 54, r: "-1.5deg", d: "-4s" },
-            ].map((c) => (
-              <div key={c.id} className="surface float absolute w-[300px] px-5 py-4" style={{ top: c.top, left: c.left, ["--r" as string]: c.r, animationDelay: c.d, transform: `rotate(${c.r}) rotateX(6deg)` }}>
-                <div className="flex items-center justify-between"><span className="font-mono text-[12.5px] text-mute">{c.id}</span><span className={`badge badge-${c.s}`}>{c.s.replace("_", " ")}</span></div>
-                <p className="mt-2 font-display text-[22px] text-ink">{c.t}</p>
-              </div>
-            ))}
-          </div>
-        </section>
+        <Hero onSample={loadSampleFromHero} onTour={startTour} progress={progress} />
 
         {status?.database === "unconfigured" && (
           <div role="alert" className="mb-6 rounded-2xl border border-[#f1d4ae] bg-[#fbebd6]/60 px-5 py-4 text-[14px] text-amber">
@@ -248,19 +225,25 @@ export function App() {
 
         <div className="mt-6"><RunDashboard run={run} onUpdate={setRun} notify={notify} /></div>
 
+        <HowItWorks />
+
+        <AskBand />
+
         <footer className="mt-14 border-t border-line pt-6 text-center text-[12.5px] text-mute">
           Fees are never negotiated above the approved maximum: that rule lives in code and in the database, not in the AI. · <a className="underline decoration-line-strong underline-offset-2 hover:text-ink" href="/api/health">API</a>
         </footer>
       </main>
 
       {introVisible && !tourOpen && (
-        <div role="region" aria-label="Welcome" className="surface rise fixed bottom-5 right-4 z-50 w-[min(340px,calc(100vw-2rem))] p-5 shadow-[0_24px_60px_-20px_rgba(30,42,35,.4)] sm:right-6" data-testid="intro-prompt">
+        <div role="region" aria-label="Welcome" className="surface rise fixed bottom-24 right-4 z-50 w-[min(340px,calc(100vw-2rem))] p-5 shadow-[0_24px_60px_-20px_rgba(30,42,35,.4)] sm:right-6" data-testid="intro-prompt">
           <button type="button" onClick={dismissIntro} className="absolute right-3 top-3 rounded-full p-1 text-mute hover:bg-linen" aria-label="Dismiss"><Icon name="x" size={14} /></button>
           <p className="font-display text-[19px] leading-snug">New here?</p>
           <p className="mt-1 text-[13.5px] leading-relaxed text-ink-2">Take a one-minute guided tour: connect, upload, edge cases, replies and the final summary.</p>
           <div className="mt-3 flex gap-2"><Button size="sm" variant="primary" onClick={startTour}>Start the tour</Button><Button size="sm" variant="ghost" onClick={dismissIntro}>Not now</Button></div>
         </div>
       )}
+
+      <Assistant runId={runId} />
 
       <Tour open={tourOpen} steps={steps} onClose={() => setTourOpen(false)} />
 

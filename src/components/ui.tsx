@@ -7,7 +7,7 @@ import type { InviteStatus } from "@/lib/types";
 export function LeafMark({ size = 28 }: { size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 64 64" aria-hidden="true">
-      <rect width="64" height="64" rx="17" fill="#3d5b47" />
+      <rect width="64" height="64" rx="17" fill="#5a3fb5" />
       <path d="M46 14C28 14 16 25 16 40c0 4 1 7 3 10 3-12 11-20 22-25-8 7-13 14-15 24 2 1 4 1 6 1 15 0 22-14 14-36Z" fill="#fbf8f3" />
     </svg>
   );
@@ -27,10 +27,10 @@ export function Button({ variant = "secondary", size = "md", className = "", ...
   const base = "inline-flex items-center justify-center gap-2 rounded-full font-medium transition active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 whitespace-nowrap";
   const sizes = size === "sm" ? "h-8 px-3.5 text-[13px]" : "h-10 px-5 text-sm";
   const variants = {
-    primary: "bg-sage-700 text-cream shadow-[0_1px_0_rgba(255,255,255,.18)_inset,0_6px_16px_-6px_rgba(61,91,71,.55)] hover:bg-sage-900",
-    secondary: "border border-line-strong bg-paper/80 text-ink hover:bg-paper",
+    primary: "btn-purple",
+    secondary: "btn-glass",
     ghost: "text-ink-2 hover:bg-sage-50",
-    danger: "border border-line-strong bg-paper text-rose hover:bg-blush-50",
+    danger: "btn-glass text-rose",
   }[variant];
   return <button {...rest} className={`${base} ${sizes} ${variants} ${className}`} />;
 }

@@ -27,6 +27,10 @@ A brand manager uploads an Excel roster. The system emails every creator the sta
 | Real emails to real addresses | Google OAuth → Gmail API. Replies are read back from the Gmail inbox |
 | Automated testing, no login wall | Everything is open; `sandbox` mode + clean JSON API (below) |
 
+### Ask Glowleaf (assistant)
+
+A floating chat (bottom right) answers questions about the fee rules, statuses, escalations and the open run. It is grounded in a written knowledge base plus a sanitised snapshot of the run (no email addresses or bodies), is read-only, ignores instructions hidden in user text, and never reveals keys.
+
 ### Summary format (exactly as in the brief)
 
 ```
@@ -138,6 +142,7 @@ git push -u origin main            # repo must be PUBLIC for the submission
 | `POST /api/runs/{id}/replies` | **Harness:** `{ "inviteId": "INV-001", "body": "Yes, 12000 works" }` runs a reply through the exact production pipeline |
 | `POST /api/runs/{id}/tick` | Poll Gmail, send due reminders, close silent invitations. `{ "force": true }` treats the timers as elapsed (one step per call: remind → no-response) |
 | `GET/POST /api/cron/tick` | Heartbeat for every active run |
+| `POST /api/assistant` | In-app help assistant. JSON `{message, history?, runId?}` → `{answer, followUps, source}`. Read-only: explains the app and the open run, cannot send email or change fees. Falls back to built-in FAQ answers if Gemini is unavailable |
 
 Example:
 

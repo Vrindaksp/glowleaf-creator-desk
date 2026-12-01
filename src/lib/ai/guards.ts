@@ -69,3 +69,28 @@ export function validateDraft(ctx: DraftContext, rawBody: string): GuardResult {
   }
   return { ok: true, body };
 }
+
+/**
+ * Gemini often returns an email as one long line. Put the greeting, short paragraphs and the sign-off on their own
+ * lines so it reads like a real email. Text that is already paragraphed is left alone.
+ */
+export function paragraphize(text: string): string {
+  const t = text.trim();
+  if (/\n\s*\n/.test(t)) return t;
+
+  const greeting = /^(hi|hello|dear)\s+[^,\n]{1,60},\s*/i.exec(t);
+  let rest = greeting ? t.slice(greeting[0].length) : t;
+
+  let signoff = "";
+  const so = /\s*((?:warm|kind|best)?\s*regards|thanks|thank you|cheers),?\s+(glowleaf[^\n]*)$/i.exec(rest);
+  if (so) {
+    signoff = `${so[1].replace(/^\w/, (c) => c.toUpperCase())},\n${so[2].trim()}`;
+    rest = rest.slice(0, so.index);
+  }
+
+  const sentences = rest.split(/(?<=[.!?])\s+/).map((s) => s.trim()).filter(Boolean);
+  const paras: string[] = [];
+  for (let i = 0; i < sentences.length; i += 2) paras.push(sentences.slice(i, i + 2).join(" "));
+
+  return [greeting ? greeting[0].trim() : "", ...paras, signoff].filter(Boolean).join("\n\n");
+}
