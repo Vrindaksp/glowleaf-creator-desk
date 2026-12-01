@@ -38,8 +38,10 @@ export function Hero({ onSample, onTour, progress }: HeroProps) {
             <p className="mb-5 inline-flex items-center gap-2 rounded-full bg-white/55 px-3.5 py-1.5 text-[11.5px] font-semibold uppercase tracking-[0.16em] text-sage-900 backdrop-blur">
               <Icon name="sparkle" size={12} /> creator collaborations · glowleaf skincare
             </p>
-            <h1 className="font-display text-[46px] lowercase leading-[1.02] text-[#2a1d55] sm:text-[66px]">
-              lock every creator deal <span className="script text-[#6a49c7]">in a day.</span>
+            <h1 className="font-display text-[42px] lowercase leading-[1.04] text-[#2a1d55] sm:text-[58px]">
+              lock every creator
+              <br />
+              deal <span className="script text-[#6a49c7]">in a day.</span>
             </h1>
             <p className="mt-5 max-w-[34rem] text-[16.5px] leading-relaxed text-[#463a6b]">
               Upload the roster once. Glowleaf invites each creator, negotiates within the fees you&apos;ve approved, hands you what needs a human, and sends one clear summary when everyone is confirmed or accounted for.
