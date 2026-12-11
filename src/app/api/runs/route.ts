@@ -24,10 +24,16 @@ export const POST = handle(async (req: Request) => {
   }
   let mode: RunMode;
   let modeNote: string | undefined;
+  let warning: string | undefined;
   if (requested === "auto") {
     const conn = await getConnectionPublic();
     mode = conn.connected ? "live" : "sandbox";
-    if (mode === "sandbox") modeNote = "Gmail is not connected, so this run is a sandbox: emails are recorded, not delivered.";
+    if (mode === "sandbox") {
+      modeNote = conn.needsReconnect
+        ? "Gmail access EXPIRED (Google limits test-mode apps to 7 days), so this run is a sandbox: NO real emails were sent. Reconnect Gmail to send real emails."
+        : "Gmail is not connected, so this run is a sandbox: emails are recorded, not delivered.";
+      if (conn.needsReconnect) warning = "GMAIL_RECONNECT_REQUIRED";
+    }
   } else {
     mode = requested as RunMode;
   }
@@ -35,7 +41,7 @@ export const POST = handle(async (req: Request) => {
   const run = await createRun(v.roster, { mode, sourceName: parsed.sourceName, baseUrl: getOrigin(req) });
   const delivered = run.messages.filter((m) => m.direction === "outbound" && m.delivery === "sent").length;
   const recorded = run.messages.filter((m) => m.direction === "outbound" && m.delivery === "sandbox").length;
-  return json({ ok: true, mode, modeNote, warnings: v.warnings, emailsSent: delivered, emailsRecordedOnly: recorded, run }, 201);
+  return json({ ok: true, mode, modeNote, warning, warnings: v.warnings, emailsSent: delivered, emailsRecordedOnly: recorded, run }, 201);
 });
 
 /** "My runs": the browser remembers its own run IDs and asks for just those. There is deliberately no global listing. */

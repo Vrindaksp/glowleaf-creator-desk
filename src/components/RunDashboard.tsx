@@ -40,6 +40,7 @@ export function RunDashboard({ run, onUpdate, notify }: { run: RunDetailDTO | nu
   }, [run]);
 
   const escalated = run?.invitations.filter((i) => i.status === "ESCALATED") ?? [];
+  const failedSends = run?.messages.filter((m) => m.direction === "outbound" && m.delivery === "failed").length ?? 0;
   const settled = run ? run.counts.CONFIRMED + run.counts.DECLINED + run.counts.NO_RESPONSE + run.counts.ESCALATED : 0;
 
   return (
@@ -55,6 +56,14 @@ export function RunDashboard({ run, onUpdate, notify }: { run: RunDetailDTO | nu
             </div>
           )}
         />
+        {failedSends > 0 && (
+          <div role="alert" data-testid="failed-sends" className="mx-6 mt-4 flex flex-wrap items-center gap-3 rounded-2xl border border-[#efc8ce] bg-[#fdeef0] px-4 py-3 text-[14px] text-[#8c3346]">
+            <Icon name="alert" size={16} />
+            <strong>{failedSends} email{failedSends === 1 ? "" : "s"} could not be delivered.</strong>
+            <span className="text-[#a8495e]">{run?.mode === "live" ? "Gmail needs reconnecting. They send automatically once it is." : "Delivery failed."}</span>
+            <a href="/api/auth/google" className="ml-auto rounded-full bg-[#c4566f] px-4 py-1.5 text-[13px] font-semibold text-white hover:brightness-105">Reconnect Gmail</a>
+          </div>
+        )}
         {escalated.length > 0 && (
           <div role="status" className="mx-6 mt-4 flex flex-wrap items-center gap-3 rounded-2xl border border-[#f0b979] bg-[#fff1da] px-4 py-3 text-[14px] text-[#8a4b12]">
             <span className="relative flex h-2.5 w-2.5"><i className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#e08a2e] opacity-60" /><i className="relative inline-flex h-2.5 w-2.5 rounded-full bg-[#d98a3d]" /></span>

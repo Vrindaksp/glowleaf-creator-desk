@@ -188,7 +188,7 @@ export function App() {
           </a>
           <div className="ml-auto flex items-center gap-2">
             <span className="hidden md:inline-flex">
-              {status && <Chip tone={connected ? "good" : "neutral"}><i className={`h-1.5 w-1.5 rounded-full ${connected ? "bg-sage-600" : "bg-mute/50"}`} /> {connected ? `Gmail · ${status.gmail.email}` : "Gmail not connected"}</Chip>}
+              {status && <Chip tone={connected ? "good" : status.gmail.needsReconnect ? "warn" : "neutral"}><i className={`h-1.5 w-1.5 rounded-full ${connected ? "bg-sage-600" : "bg-mute/50"}`} /> {connected ? `Gmail · ${status.gmail.email}` : status.gmail.needsReconnect ? "Gmail expired: reconnect" : "Gmail not connected"}</Chip>}
             </span>
             <Button size="sm" variant="secondary" onClick={toggleFlow} aria-pressed={flowOpen} data-testid="flow-toggle" data-tour="flow-toggle">
               <Icon name="sparkle" size={14} /> <span className="hidden sm:inline">Flow</span>
@@ -207,6 +207,17 @@ export function App() {
         {status?.database === "unconfigured" && (
           <div role="alert" className="mb-6 rounded-2xl border border-[#f1d4ae] bg-[#fbebd6]/60 px-5 py-4 text-[14px] text-amber">
             <strong>Database not configured.</strong> Add a Neon connection string as <code className="font-mono">DATABASE_URL</code> in your environment variables. You can still validate rosters, but runs can&apos;t be saved yet.
+          </div>
+        )}
+
+        {status?.gmail.needsReconnect && (
+          <div role="alert" data-testid="gmail-expired" className="mb-6 flex flex-wrap items-center gap-3 rounded-2xl border border-[#f0b979] bg-[#fff1da] px-5 py-4 text-[14px] text-[#8a4b12]">
+            <Icon name="alert" size={18} />
+            <div className="min-w-0 flex-1">
+              <strong>Gmail access has expired, so real emails can&apos;t be sent right now.</strong>
+              <span className="block text-[13px] text-[#a45f22]">Google signs test-mode apps out after 7 days. Reconnect the sending account; any offers that failed will go out automatically afterwards.</span>
+            </div>
+            <a href="/api/auth/google" className="rounded-full bg-[#d98a3d] px-5 py-2 text-[13.5px] font-semibold text-white hover:brightness-105">Reconnect Gmail</a>
           </div>
         )}
 

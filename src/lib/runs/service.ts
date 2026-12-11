@@ -184,7 +184,7 @@ export async function createRun(roster: ParsedRoster, opts: { mode: RunMode; sou
   if (opts.mode === "live") {
     const conn = await getConnectionPublic();
     if (!conn.connected || !conn.email) {
-      throw new RunCreationError("Gmail isn't connected. Connect a Google account to send real emails, or run in Sandbox mode.", "GMAIL_NOT_CONNECTED");
+      throw new RunCreationError(conn.needsReconnect ? "Gmail access expired or was revoked, so no real emails can be sent. Reconnect the Google account, or run in Sandbox mode." : "Gmail isn't connected. Connect a Google account to send real emails, or run in Sandbox mode.", "GMAIL_NOT_CONNECTED");
     }
     sender = conn.email;
   }
