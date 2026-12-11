@@ -439,7 +439,7 @@ async function pollInbox(run: RunRow, report: TickReport): Promise<void> {
   const awaiting = await query<InvitationRow>("select * from invitations where run_id = $1 and status = 'AWAITING_REPLY' and do_not_contact = false", [run.id]);
   if (awaiting.length === 0) return;
 
-  const { accessToken, email: me } = await getAccessToken();
+  const { accessToken } = await getAccessToken();
   const addresses = [...new Set(awaiting.map((i) => i.creator_email.toLowerCase()))];
   const ids = await gmailListMessageIds(accessToken, `from:(${addresses.join(" OR ")}) newer_than:30d`, 100);
   if (ids.length === 0) return;
@@ -464,7 +464,9 @@ async function pollInbox(run: RunRow, report: TickReport): Promise<void> {
   const invByRfc = new Map(ours.map((o) => [o.rfc_message_id, o.invitation_id] as const));
 
   for (const m of msgs) {
-    if (m.from === me.toLowerCase()) continue;
+    // Mail we sent ourselves is already recorded (and excluded via `seen`). A message from our own address that is NOT one of
+    // those is a genuine reply from a creator who happens to be the sending mailbox (e.g. a tester using one address for both).
+    // It still has to match the creator and thread/In-Reply-To below, so nothing else can slip through.
     const target = pickReplyTarget(awaiting, m, invByRfc);
     if (!target) continue;
     const body = stripQuotedReply(m.text) || m.text.trim();
